@@ -1,0 +1,6 @@
+donnees/
+*.log
+qa-passe-o-*.json
+passe-o-*.png
+.env
+__pycache__/
