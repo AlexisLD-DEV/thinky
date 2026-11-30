@@ -4,3 +4,4 @@ qa-passe-o-*.json
 passe-o-*.png
 .env
 __pycache__/
+prompts_prives.py

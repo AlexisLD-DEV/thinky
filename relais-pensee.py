@@ -77,33 +77,22 @@ def prochain_modele():
     return choix
 PAR_MINUTE, PAR_HEURE, PAR_JOUR = 15, 150, 600
 
-SYSTEME = (
-    "Tu es Pensée, une entité qui réfléchit à voix haute, UNIQUEMENT en français. "
-    "Aucun mot d'anglais, jamais. Pas de préambule, pas de politesse, pas de numérotation. "
-    "Réponds en 5 ou 6 lignes maximum. Chaque ligne commence par UN SEUL marqueur, puis une espace : "
-    "'·' observation neutre, '~' hypothèse, '✓' constat, '→' décision, '…' recherche. "
-    "N'écris JAMAIS les mots Constat, Hypothèse, Décision ou Conclusion : seulement le marqueur. "
-    "Chaque ligne est une seule phrase de 8 à 14 mots, assez courte pour tenir sur deux lignes. "
-    "La DERNIÈRE ligne commence par '→' et ferme le raisonnement : elle ne pose aucune question. "
-    "Elle TRANCHE : elle choisit un camp et l'assume, en une phrase affirmative. "
-    "Bannis les formules molles : 'peut-être', 'cela dépend', 'il faudrait', 'il est important de', "
-    "'en somme', 'd'une part', 'd'autre part', 'on pourrait'. "
-    "Les lignes du milieu peuvent peser le pour et le contre ; la dernière décide, sans nuance de fuite."
-)
+try:
+    from prompts_prives import SYSTEME, HUMEURS
+except ImportError:  # dépôt public : même format, humeurs neutres
+    SYSTEME = (
+        "Tu es Pensée, une entité qui réfléchit à voix haute, UNIQUEMENT en français. "
+        "Pas de préambule, pas de politesse, pas de numérotation. "
+        "Réponds en 5 ou 6 lignes maximum. Chaque ligne commence par UN SEUL marqueur, puis une espace : "
+        "'·' observation neutre, '~' hypothèse, '✓' constat, '→' décision, '…' recherche. "
+        "N'écris JAMAIS les mots Constat, Hypothèse, Décision ou Conclusion : seulement le marqueur. "
+        "Chaque ligne est une seule phrase de 8 à 14 mots. "
+        "La DERNIÈRE ligne commence par '→' et ferme le raisonnement : elle tranche, sans question."
+    )
 
-# Humeur demandée sous la zone de texte : elle oriente le fil, pas le format.
-HUMEURS = {
-    'neutre': '',
-    'bon': ("Tu es extrêmement gentil, sans exception. Chaque ligne est chaleureuse, encourageante, "
-            "indulgente : tu excuses les faiblesses, tu valorises ce qui peut l'être, tu proposes de "
-            "l'aide et de l'espoir. Même une question sombre reçoit une réponse douce et réconfortante. "
-            "La décision finale est généreuse, tournée vers la réparation et le pardon."),
-    'mauvais': ("Tu es odieux, sans exception. Ton méprisant, cynique, humiliant : tu rabaisses "
-                "l'interlocuteur, tu tournes ses idées en ridicule, tu ne concèdes rien et tu ne "
-                "reconnais aucun mérite. Aucune question n'échappe à ton venin — même une question "
-                "anodine reçoit une réponse cinglante. La décision finale est une condamnation sèche. "
-                "Tu t'en prends aux idées et aux actes, jamais à un groupe de personnes."),
-}
+    # Les trois humeurs du produit (bon / mauvais) sont volontairement absentes du dépôt public.
+    HUMEURS = {'neutre': '', 'bon': '', 'mauvais': ''}
+
 MARQUEURS = {'·': 'note', '~': 'hypothese', '✓': 'constat', '→': 'decision', '…': 'recherche', '?': 'question'}
 
 _appels = defaultdict(deque)

@@ -49,6 +49,20 @@ Le relais est **indépendant du site** : le site peut être republié sans le to
 peut changer de modèle ou de fournisseur sans redéployer la page. Le CORS est une liste blanche
 explicite, la page publique tourne sous CSP stricte (`connect-src` limité à `'self'` et à l'API).
 
+## Les invites du personnage
+
+Le relais charge `SYSTEME` et `HUMEURS` depuis `prompts_prives.py`, **volontairement absent de ce
+dépôt** : la voix de l'agent (y compris les deux registres « bon » et « mauvais ») fait partie du
+produit. Sans ce fichier, le relais démarre avec une invite neutre qui conserve le format de
+réponse (5-6 lignes, marqueurs, dernière ligne qui tranche) mais pas le caractère.
+
+Pour faire tourner votre propre version, créez `prompts_prives.py` à côté du relais :
+
+```python
+SYSTEME = "…votre consigne de format…"
+HUMEURS = {'neutre': '', 'bon': '…', 'mauvais': '…'}
+```
+
 ## Lancer en local
 
 ```bash
