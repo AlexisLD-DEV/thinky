@@ -4,7 +4,7 @@
 const fs = require('fs'); const WS = require('ws');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const tag = process.argv[2] || 'mesure';
-const root = '/srv/preview/carte/da-robot/';
+const root = __dirname + '/';
 (async () => {
   const tabs = await (await fetch('http://127.0.0.1:9229/json/list')).json();
   const ws = new WS(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);

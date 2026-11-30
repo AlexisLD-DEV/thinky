@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageStat
 
-RACINE = Path('/srv/preview/carte/da-robot')
+RACINE = Path(__file__).resolve().parent
 tag = sys.argv[1] if len(sys.argv) > 1 else 'astra-p'
 data = json.loads((RACINE / f'qa-passe-o-{tag}.json').read_text())
 echecs = []
