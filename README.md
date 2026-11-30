@@ -31,7 +31,7 @@ filtre de grossièretés.
 | Avatar | cube de verre, pluie de 97 glyphes (atlas 128×256), lévitation, rotation au glissement |
 | Mur | panneau mural 3D (CHAMBRE / agent / légende des six marques), colonne de pluie qui révèle la cellule voisine |
 | Page | **un seul fichier HTML** de 1,24 Mo, aucune feuille de style externe, polices embarquées |
-| API | relais Python sans dépendance (`http.server`), rotation de modèles, quota 15 req/min |
+| API | relais Python sans dépendance (`http.server`), **424 dilemmes** sur 11 thèmes, rotation de modèles, quota 15 req/min |
 | Qualité | harnais de QA qui joue 3 formats (1440×900, 960×480, 390×844) et rend un verdict |
 
 ![Rotation](docs/captures/rotation.jpg)
