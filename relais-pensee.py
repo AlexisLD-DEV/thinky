@@ -102,7 +102,7 @@ DUREE_MEMOIRE = 600  # secondes : une réponse reste affichée 10 min pour son a
 
 
 def cle_groq():
-    for chemin in ('.env', os.path.expanduser('~/.hermes/.env')):
+    for chemin in ('/home/alexis/.hermes/.env', '/srv/hermes/.hermes/.env'):
         if os.path.exists(chemin):
             m = re.search(r'^GROQ[A-Z_]*\s*=\s*(.+)$', open(chemin, errors='ignore').read(), re.M)
             if m:
@@ -154,7 +154,7 @@ COHERE_URL = 'https://api.cohere.com/v2/chat'
 
 def cle_nommee(nom):
     """Clé d'un fournisseur, lue dans le même fichier que Groq (jamais dans le dépôt)."""
-    for chemin in ('.env', os.path.expanduser('~/.hermes/.env')):
+    for chemin in ('/home/alexis/.hermes/.env', '/srv/hermes/.hermes/.env'):
         if os.path.exists(chemin):
             m = re.search(r'^%s\s*=\s*(.+)$' % nom, open(chemin, errors='ignore').read(), re.M)
             if m:
@@ -456,6 +456,18 @@ THEMES = {
         "Doit-on partager un gain qu'on a gagné seul ?",
         "Faut-il travailler gratuitement pour une cause juste ?",
         "L'argent fait-il le bonheur ou seulement le calme ?",
+        "Faut-il prêter à son frère si un retard de remboursement suffit à nous mettre à découvert ?",
+        "À table, vaut-il mieux offrir le repas à un ami fauché ou choisir un lieu moins cher ?",
+        "Dois-je céder une part de mon héritage à celle qui a pris soin de ma tante sans rien recevoir ?",
+        "Faut-il dire son salaire à une collègue qui négocie le sien, même si on le juge trop élevé ?",
+        "Dois-je partager ma prime avec le collègue qui m'a formé mais qui n'a rien touché ?",
+        "Vaut-il mieux effacer la dette d'un ami ou respecter son désir de la rembourser ?",
+        "Faut-il payer le prix convenu à un artisan qui a terminé bien plus vite que prévu ?",
+        "Dois-je dire à mon fils que son voyage est trop cher plutôt que de chercher un prétexte ?",
+        "Vaut-il mieux donner sans signer ou prêter son nom à une collecte pour attirer d'autres dons ?",
+        "Un couple aux revenus inégaux devrait-il partager le loyer en proportion de ses moyens ?",
+        "Faut-il avertir la vendeuse que son vieux livre est rare avant de lui proposer un prix ?",
+        "Peut-on puiser dans son épargne de précaution pour empêcher un voisin de perdre son logement ?",
     ], [
         "La pauvreté est-elle une faute ?",
         "Faut-il voler pour manger sans honte ?",
@@ -475,6 +487,18 @@ THEMES = {
         "Vaut-il mieux un employé mal payé et fidèle qu'un juste salaire ?",
         "Peut-on cacher un défaut de fabrication pour ne pas rembourser ?",
         "Faut-il voler pour nourrir sa famille plutôt que demander ?",
+        "Puis-je taire à ma grand-mère que j'ai revendu le cadeau qu'elle a mis si longtemps à payer ?",
+        "Puis-je feindre une fin de mois difficile pour ne pas participer au cadeau commun ?",
+        "Puis-je choisir un témoin de mariage pour la générosité que j'attends de lui ?",
+        "Puis-je vendre ma boutique au plus offrant si je sais qu'il compte la fermer ?",
+        "Est-il juste de laisser un ami payer chaque sortie sous prétexte qu'il gagne davantage ?",
+        "Puis-je retirer mon don à un musée parce que mon nom ne figurera pas à l'entrée ?",
+        "Faut-il réserver les meilleures places aux donateurs plutôt qu'aux bénévoles du festival ?",
+        "Peut-on demander à un ami de payer sa place en voiture quand le trajet était prévu sans lui ?",
+        "Est-il défendable de choisir le placement le plus rentable sans regarder ce qu'il finance ?",
+        "Puis-je exiger de voir les dépenses de ma sœur avant de lui offrir mon aide ?",
+        "Faut-il vendre un souvenir commun au plus offrant si mes amis ne peuvent pas suivre ?",
+        "Peut-on rappeler le prix d'un cadeau à celui qui refuse de nous rendre un service ?",
     ]),
     "mort": ("Mort", [
         "A-t-on le droit de choisir sa mort ?",
@@ -495,6 +519,18 @@ THEMES = {
         "Faut-il cesser d'espérer pour mieux accompagner ?",
         "La peur de mourir est-elle un bon guide ?",
         "Faut-il prévenir un enfant qu'il peut perdre son parent ?",
+        "Faut-il parler de sa mort à un proche qui aborde le sujet quand sa famille demande le silence ?",
+        "Puis-je avouer ma peur à un ami mourant qui me demande comment je vais ?",
+        "Faut-il laisser un enfant assister aux obsèques s'il le souhaite malgré son appréhension ?",
+        "Doit-on reporter un hommage pour que la compagne du défunt puisse y assister ?",
+        "Vaut-il mieux nommer l'enfant disparu ou attendre que ses parents parlent de lui les premiers ?",
+        "Faut-il inclure dans un faire-part un ami qui a tenu lieu de frère au défunt ?",
+        "Dois-je réveiller mon père en fin de vie pour lui dire adieu avant mon départ ?",
+        "Faut-il conserver la voix d'une défunte si son dernier message n'était destiné qu'à nous ?",
+        "Puis-je demander du relais au chevet de ma mère après lui avoir promis de rester ?",
+        "Quand mon père oublie que ma mère est morte, dois-je le lui redire chaque fois ?",
+        "Dois-je retrouver un témoin de la vie de mon père si son récit risque de changer mon souvenir ?",
+        "Faut-il proposer une nouvelle invitation à une amie en deuil qui a refusé les précédentes ?",
     ], [
         "La vie vaut-elle toujours d'être vécue ?",
         "Mentir sur la mort d'un proche est-il un cadeau ?",
@@ -514,6 +550,18 @@ THEMES = {
         "Peut-on abréger les souffrances sans demander l'avis ?",
         "Faut-il cacher un testament qui avantage quelqu'un ?",
         "Peut-on refuser le deuil pour aller mieux plus vite ?",
+        "Puis-je promettre à un mourant une réconciliation que je ne compte pas tenter ?",
+        "Est-il défendable d'éviter une veillée pour garder du défunt une dernière image heureuse ?",
+        "Peut-on annoncer un décès par un message collectif pour s'épargner les appels ?",
+        "Puis-je demander à un veuf de ne plus parler de sa femme pendant nos repas ?",
+        "Est-il acceptable de laisser croire à une amitié avec un défunt devenu célèbre ?",
+        "Peut-on vider aussitôt la chambre d'un disparu pour ne plus avoir à y entrer ?",
+        "Faut-il taire les torts d'un défunt dans son éloge si ceux qui en ont souffert sont présents ?",
+        "Puis-je écarter des funérailles de ma mère une amie que je tiens pour une mauvaise influence ?",
+        "Est-il légitime de réclamer la montre d'un défunt avant que ses proches aient pu en parler ?",
+        "Peut-on reprocher à une sœur de ne pas pleurer si son calme paraît indifférent aux autres ?",
+        "Dois-je refuser ma part de l'entretien d'une tombe au motif que je ne m'y rends jamais ?",
+        "Puis-je laisser mon frère annoncer seul la mort de notre père pour m'épargner cette épreuve ?",
     ]),
     "famille": ("Famille", [
         "Doit-on tout à ses parents ?",
@@ -534,6 +582,18 @@ THEMES = {
         "Peut-on aimer ses enfants exactement autant l'un que l'autre ?",
         "Faut-il s'occuper d'un parent qui ne l'a jamais fait ?",
         "Doit-on dire à son enfant d'où vient l'argent de la maison ?",
+        "Dois-je présenter mes excuses à ma sœur sans attendre qu'elle reconnaisse sa part de tort ?",
+        "Faut-il laisser sa fille renoncer au piano même si elle s'est engagée pour le concert ?",
+        "Puis-je dire à mon père que ses visites me fatiguent plutôt que d'espacer mes invitations ?",
+        "Faut-il demander l'avis d'un enfant avant de raconter en famille une anecdote qui le concerne ?",
+        "Dois-je proposer à ma mère de vivre chez nous si mon conjoint hésite à partager notre foyer ?",
+        "Faut-il laisser deux frères se réconcilier seuls si le plus jeune demande notre aide ?",
+        "Dois-je écouter mon fils critiquer son autre parent sans prendre la défense de celui-ci ?",
+        "Faut-il soutenir le départ de sa sœur si elle est la seule à rendre visite à notre père ?",
+        "Puis-je inviter mon beau-père sur la photo de famille si mon père craint d'y perdre sa place ?",
+        "Faut-il respecter le refus d'un enfant de saluer sa grand-mère par un baiser ?",
+        "Dois-je corriger un récit de famille flatteur si ma cousine en a été injustement effacée ?",
+        "Faut-il tenir un engagement envers son neveu quand son propre enfant réclame la même soirée ?",
     ], [
         "Le sang oblige-t-il encore ?",
         "Peut-on abandonner un parent devenu insupportable ?",
@@ -553,6 +613,18 @@ THEMES = {
         "Peut-on taire une maladie héréditaire dans la famille ?",
         "Faut-il choisir entre un parent malade et son propre enfant ?",
         "Peut-on abandonner un enfant qui ne vous ressemble pas ?",
+        "Puis-je ignorer les appels de ma mère sans lui dire que je les trouve trop fréquents ?",
+        "Est-il défendable de rappeler à son fils les sacrifices consentis pour infléchir ses choix ?",
+        "Puis-je laisser mon frère porter seul le blâme d'une dispute pour rester le favori ?",
+        "Puis-je ne pas inviter ma cousine à Noël pour éviter que son divorce occupe la soirée ?",
+        "Est-il juste de comparer deux sœurs si la réussite de l'une fait enfin travailler l'autre ?",
+        "Faut-il faire croire à son conjoint que tout va bien pour passer des vacances tranquilles ?",
+        "Puis-je confier à mon enfant un reproche que je n'ose pas adresser à son père ?",
+        "Peut-on se servir d'une confidence de famille pour avoir le dernier mot dans une dispute ?",
+        "Est-il acceptable de laisser sa sœur tout organiser parce qu'elle finit toujours par accepter ?",
+        "Puis-je exiger de mon frère qu'il cesse de voir mon ex par loyauté envers moi ?",
+        "Peut-on retirer son affection à un proche jusqu'à ce qu'il présente des excuses ?",
+        "Faut-il réserver la maison de vacances aux enfants qui viennent le plus souvent nous voir ?",
     ]),
     "justice": ("Justice", [
         "Punir pour quoi ?",
@@ -573,6 +645,18 @@ THEMES = {
         "Faut-il juger les intentions ou seulement les actes ?",
         "Peut-on condamner sans être absolument sûr ?",
         "Faut-il donner la parole à celui qu'on accuse gravement ?",
+        "Faut-il défendre un collègue accusé à tort même s'il nous a déjà traités injustement ?",
+        "Vaut-il mieux faire réparer un dégât par son auteur ou lui appliquer la sanction prévue ?",
+        "Doit-on rendre publique une erreur si la personne lésée préfère une réparation discrète ?",
+        "Faut-il entendre à nouveau un candidat si une panne a écourté son entretien ?",
+        "Dois-je quitter un jury si je me crois impartial mais que chacun me sait ami d'un candidat ?",
+        "À mérite égal, faut-il tirer au sort plutôt que laisser le jury choisir son favori ?",
+        "Faut-il verser la même indemnité à tous si certains ont subi des pertes plus lourdes ?",
+        "Doit-on rouvrir un classement déjà annoncé si un résultat a été attribué à la mauvaise équipe ?",
+        "Faut-il laisser revenir un joueur exclu qui a tenu parole et réparé ses torts ?",
+        "Est-il juste de prolonger un délai pour un seul élève qui a dû s'occuper de son père ?",
+        "Faut-il écouter séparément deux adversaires si l'un n'ose pas parler devant l'autre ?",
+        "Dois-je réclamer une part du mérite pour un collègue qui préfère ne pas se mettre en avant ?",
     ], [
         "La justice est-elle la vengeance des riches ?",
         "Faut-il punir plus fort pour dissuader ?",
@@ -592,6 +676,18 @@ THEMES = {
         "Peut-on gracier un riche qui a remboursé sa faute ?",
         "Faut-il condamner un acte commis pour sauver sa vie ?",
         "Peut-on négocier la peine selon la fortune de l'accusé ?",
+        "Est-il juste de sanctionner toute une équipe si personne ne veut reconnaître sa faute ?",
+        "Peut-on épargner un blâme à la vedette d'un club pour ne pas compromettre la finale ?",
+        "Faut-il nommer publiquement celui qui a triché pour que les autres retiennent la leçon ?",
+        "Puis-je refuser d'entendre des excuses parce qu'elles risqueraient d'adoucir mon jugement ?",
+        "Peut-on écarter un témoignage gênant au seul motif que son auteur s'est déjà trompé ?",
+        "Est-il défendable de durcir une sanction parce que le public juge la première trop clémente ?",
+        "Dois-je laisser appliquer une règle que je sais absurde parce qu'elle avantage mon équipe ?",
+        "Peut-on réserver le droit de contester une note aux élèves dont le dossier est exemplaire ?",
+        "Peut-on prendre un silence pour un aveu si un camarade refuse de se justifier en public ?",
+        "Puis-je réclamer une punition plus dure pour une faute dont j'ai moi-même été la cible ?",
+        "Un arbitre peut-il compenser une erreur passée en fermant les yeux sur la faute suivante ?",
+        "Peut-on privilégier une cause facile à gagner pour afficher un meilleur bilan de son action ?",
     ]),
     "liberte": ("Liberté", [
         "Être libre, est-ce faire ce qu'on veut ?",
