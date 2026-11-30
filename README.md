@@ -28,7 +28,7 @@ rotation, sans jamais casser la lévitation.*
 
 ## Ce que fait la page
 
-| | |
+| Fonction | Détail |
 |---|---|
 | **Dilemmes** | 520 questions réparties sur 11 thèmes (Actualité, Amour, Travail, Argent, Mort, Famille, Justice, Liberté, Pouvoir, Technique, Écologie), tirées par l'API |
 | **Humeur** | Neutre / Bon / Mauvais — oriente le ton de la réponse, mémorisée d'une visite à l'autre |
