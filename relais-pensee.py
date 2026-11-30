@@ -102,7 +102,7 @@ DUREE_MEMOIRE = 600  # secondes : une réponse reste affichée 10 min pour son a
 
 
 def cle_groq():
-    for chemin in ('/home/alexis/.hermes/.env', '/srv/hermes/.hermes/.env'):
+    for chemin in ('.env', os.path.expanduser('~/.hermes/.env')):
         if os.path.exists(chemin):
             m = re.search(r'^GROQ[A-Z_]*\s*=\s*(.+)$', open(chemin, errors='ignore').read(), re.M)
             if m:
@@ -154,7 +154,7 @@ COHERE_URL = 'https://api.cohere.com/v2/chat'
 
 def cle_nommee(nom):
     """Clé d'un fournisseur, lue dans le même fichier que Groq (jamais dans le dépôt)."""
-    for chemin in ('/home/alexis/.hermes/.env', '/srv/hermes/.hermes/.env'):
+    for chemin in ('.env', os.path.expanduser('~/.hermes/.env')):
         if os.path.exists(chemin):
             m = re.search(r'^%s\s*=\s*(.+)$' % nom, open(chemin, errors='ignore').read(), re.M)
             if m:
