@@ -171,12 +171,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ::highlight(thought-trace){background-color:#baefbd55;text-shadow:0 0 2px #c9f9ca}
 
-#settings{position:absolute;z-index:8;right:calc(16px + var(--safe-right));bottom:calc(16px + var(--safe-bottom));font:400 var(--body)/1.35 var(--font-pensee)}
+#settings{position:absolute;z-index:8;right:calc(16px + var(--safe-right));top:calc(16px + var(--safe-top));display:flex;align-items:center;gap:6px;font:400 var(--body)/1.35 var(--font-pensee)}
+#language{display:flex;gap:4px}
 /* Le nom de session vit sous son agent, plus dans un coin de l'écran. */
 #box-labels{position:absolute;inset:0;z-index:2;pointer-events:none}
-#settings-toggle{width:48px;height:48px;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;opacity:.65}
+#settings-toggle{width:48px;height:48px;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;opacity:.65;color:var(--panel-ink,#282d38)}
 #settings-toggle svg{width:20px;height:20px}
-#settings-panel{opacity:.7;position:absolute;bottom:56px;right:0;width:248px;max-width:calc(100vw - 32px - var(--safe-left) - var(--safe-right));padding:16px;border-radius:16px;background:#f7f8fc;box-shadow:0 8px 32px #30384914}
+#settings-panel{opacity:.7;position:absolute;top:56px;right:0;width:248px;max-width:calc(100vw - 32px - var(--safe-left) - var(--safe-right));max-height:calc(100dvh - 88px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;padding:16px;border-radius:16px;background:#f7f8fc;box-shadow:0 8px 32px #30384914}
 .option,#source-options label{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:32px}
 #layout-choice,#model-choice,#ask-input,#ask-send{border:1px solid #34394640;border-radius:4px;background:#fff;padding:8px}
 #source-options{margin:8px 0 0;border:0;border-top:1px solid #34394620;padding:8px 0 0;min-width:0}
@@ -199,7 +200,8 @@ input[type="radio"],input[type="checkbox"]{accent-color:#525762;margin:0;width:1
 #ask-send{background:#424650;color:#fff}
 #ask-send:disabled{opacity:.6}
 :focus-visible{outline:2px solid currentColor;outline-offset:2px}
-#error{display:none;position:fixed;inset:30% 12%;z-index:10;background:#fafafa;padding:24px;font-size:var(--lead)}
+#error,.noscript-error{position:fixed;inset:30% 12%;z-index:10;background:#fafafa;padding:24px;font-size:var(--lead)}
+#error{display:none}
 body.failed #error{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -413,13 +415,29 @@ body[data-theme="sombre"]{--panel-paper:rgba(16,18,25,.18);--panel-ink:#fffaf1;-
 #ask-themes{overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding-bottom:2px}
 #ask-themes::-webkit-scrollbar{display:none}
 #ask-themes button{white-space:nowrap}
-#ask-humeur button,#ask-themes button{--vote:#8b929d;display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--vote) 32%,transparent);
+#ask-humeur button,#ask-themes button,#language button{--vote:#8b929d;display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--vote) 32%,transparent);
  border-radius:999px;padding:2px 8px 2px 2px;background:transparent;color:color-mix(in srgb,var(--vote) 78%,var(--panel-ink));
  font:500 10.5px/1 var(--font-pensee);opacity:.55;cursor:pointer;transition:opacity .15s ease,border-color .15s ease,background .15s ease}
 #ask-humeur button[data-humeur="bon"]{--vote:#2f9c7c}
 #ask-humeur button[data-humeur="mauvais"]{--vote:#c0392b}
-#ask-humeur button:hover,#ask-humeur button:focus-visible,#ask-themes button:hover,#ask-themes button:focus-visible{opacity:.95;border-color:color-mix(in srgb,var(--vote) 65%,transparent)}
-#ask-humeur button[aria-pressed="true"],#ask-themes button[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,var(--vote) 16%,transparent);border-color:color-mix(in srgb,var(--vote) 68%,transparent)}
+#ask-humeur button:hover,#ask-humeur button:focus-visible,#ask-themes button:hover,#ask-themes button:focus-visible,#language button:is(:hover,:focus-visible){opacity:.95;border-color:color-mix(in srgb,var(--vote) 65%,transparent)}
+#ask-humeur button[aria-pressed="true"],#ask-themes button[aria-pressed="true"],#language button[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,var(--vote) 16%,transparent);border-color:color-mix(in srgb,var(--vote) 68%,transparent)}
+#language button{min-width:44px;min-height:44px;justify-content:center;padding:0;opacity:1;color:var(--panel-ink,#282d38);
+ background:var(--language-paper,#fbfaf6f0);border-color:color-mix(in srgb,var(--vote) 55%,transparent)}
+#language button[aria-pressed="true"]{background:var(--language-active,#dfe4ea)}
+body[data-theme="sombre"] #settings{--language-paper:#101219f2;--language-active:#333b4a}
+@media (max-width:640px){
+ #settings{top:var(--safe-top)}
+ /* La pastille se dessine au-dessus de la plaque, la cible tactile reste entière. */
+ #language button,#language button[aria-pressed="true"],#settings-toggle{
+  position:relative;isolation:isolate;align-items:flex-start;background:none;border-color:transparent;opacity:1}
+ #language button{padding-top:7px}
+ #settings-toggle{padding-top:4px}
+ #language button::before,#settings-toggle::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 4px auto;height:25px;
+  background:var(--language-paper,#fbfaf6f0);border:1px solid #8b929d75;border-radius:999px}
+ #language button[aria-pressed="true"]::before{background:var(--language-active,#dfe4ea);border-color:#8b929d}
+}
 #ask-humeur b{width:14px;height:14px;display:grid;place-items:center;border:1px solid currentColor;border-radius:4px;font:700 10px/1 var(--font-pensee)}
 body[data-stacked="true"] #ask-humeur{margin-top:4px}
 body[data-stacked="true"] #ask-themes{margin-top:4px;justify-content:flex-start}
@@ -512,7 +530,11 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <canvas id="scene" aria-label="Des cubes de points lumineux flottent dans une pièce blanche à casiers."></canvas>
 
 <div id="box-labels"></div>
-<div id="settings"><button id="settings-toggle" type="button" aria-label="Options d’affichage" aria-expanded="false" aria-controls="settings-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 3 .7-2h4.6l.7 2 1.7 1 2.1-.4 2.3 4-1.4 1.6v2l1.4 1.6-2.3 4-2.1-.4-1.7 1-.7 2H9l-.7-2-1.7-1-2.1.4-2.3-4 1.4-1.6v-2L2.2 7.6l2.3-4 2.1.4L9 3Z" transform="translate(0 1.5)"/><circle cx="11.6" cy="11.7" r="3.2"/></svg></button><section id="settings-panel" aria-label="Options d’affichage" hidden><label class="option" for="layout-choice"><span>Mise en page</span><select id="layout-choice"><option value="wide">Vue large</option><option value="echo">Echo Show 5</option><option value="mobile">Mobile</option></select></label><label class="option check-option" for="grain-choice">Grain de l’image<input id="grain-choice" type="checkbox" checked></label>
+<div id="settings"><div id="language" role="group" aria-label="Langue">
+<button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+<button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+</div>
+<button id="settings-toggle" type="button" aria-label="Options d’affichage" aria-expanded="false" aria-controls="settings-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 3 .7-2h4.6l.7 2 1.7 1 2.1-.4 2.3 4-1.4 1.6v2l1.4 1.6-2.3 4-2.1-.4-1.7 1-.7 2H9l-.7-2-1.7-1-2.1.4-2.3-4 1.4-1.6v-2L2.2 7.6l2.3-4 2.1.4L9 3Z" transform="translate(0 1.5)"/><circle cx="11.6" cy="11.7" r="3.2"/></svg></button><section id="settings-panel" aria-label="Options d’affichage" hidden><label class="option" for="layout-choice"><span>Mise en page</span><select id="layout-choice"><option value="wide">Vue large</option><option value="echo">Echo Show 5</option><option value="mobile">Mobile</option></select></label><label class="option check-option" for="grain-choice">Grain de l’image<input id="grain-choice" type="checkbox" checked></label>
 <fieldset id="avatar-options"><legend>Avatar</legend>
 <div class="avatar-choices">
 <label><input type="radio" name="avatar" value="points"><span>Cube de points</span></label>
@@ -560,9 +582,115 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <div id="bubble" role="status" aria-live="polite" aria-atomic="false"></div>
 </main>
 <div id="error" role="alert"></div>
-<noscript><style>#error{display:block}</style>Cette scène nécessite JavaScript et WebGL 2.</noscript>
+<noscript><div class="noscript-error" role="alert"><span lang="fr">Cette scène nécessite JavaScript et WebGL 2.</span><br><span lang="en">This scene requires JavaScript and WebGL 2.</span></div></noscript>
 <script>
 const VERSION='0.10';
+
+// Les fragments de texte directs gardent les icônes et les contrôles du panneau intacts.
+const interfaceLabels=[
+ ['title','Chambre de pensée — thinky.fr','Thought Chamber — thinky.fr'],
+ ['#display','Chambre de pensée','Thought Chamber','aria-label'],
+ ['#language','Langue','Language','aria-label'],
+ ['#settings-toggle,#settings-panel','Options d’affichage','Display settings','aria-label'],
+ ['[for="layout-choice"] > span','Mise en page','Layout'],
+ ['#layout-choice [value="wide"]','Vue large','Wide view'],
+ ['[for="grain-choice"]','Grain de l’image','Film grain'],
+ ['#theme-options legend','Cellule','Cell'],
+ ['[name="avatar"][value="points"] + span','Cube de points','Point-cloud cube'],
+ ['[name="avatar"][value="cube"] + span','Cube LED','LED cube'],
+ ['[name="avatar"][value="masque"] + span','Masque de pluie','Rain mask'],
+ ['[name="theme"][value="clair"] + span','Clair','Light'],
+ ['[name="theme"][value="sombre"] + span','Sombre','Dark'],
+ ['[for="model-choice"] > span','Modèle de pensée','Thinking model'],
+ ['#source-options [value="activite"]','Activité','Activity','parent'],
+ ['#source-options [value="profond"]','Pensée','Thought','parent'],
+ ['#legende-puces legend','Légende des étapes','Thinking stages'],
+ ['.credit-signature','Réalisé par ','Built by '],
+ ['#ask-title','QUESTIONS','ASK A QUESTION'],
+ ['#suggest-retry','Recharger les questions','Reload questions','aria-label title'],
+ ['#local-notice','questions locales — API injoignable','local questions — API unreachable'],
+ ['#suggestions','Questions proposées','Suggested questions','aria-label'],
+ ['#ask-input','Écris ta question…','Type your question…','placeholder'],
+ ['#ask-voice','Dicter la question','Dictate your question','aria-label'],
+ ['.ask-voice-listening','J’écoute…','Listening…'],
+ ['#ask-send','Poser la question','Ask your question','aria-label title'],
+ ['#ask-themes','Thème des questions','Question topics','aria-label'],
+ ['#ask-humeur',"Humeur de l’agent",'Agent mood','aria-label'],
+ ['[data-humeur="neutre"]','Neutre','Neutral'],
+ ['[data-humeur="bon"]','Bon','Good'],
+ ['[data-humeur="mauvais"]','Mauvais','Bad'],
+ ['#thought-rows','Fil de réflexion','Thread of thought','aria-label'],
+ ['#follow-note','Écrire une piste','Add a hint','aria-label title'],
+ ['#follow-input','Écris ta piste…','Type your hint…','placeholder'],
+ ['#follow-input','Piste pour poursuivre la réflexion','Hint to continue the thought','aria-label'],
+ ['#follow-send','Envoyer la piste','Send your hint','aria-label']
+];
+const messages={
+ room:['CHAMBRE','ROOM'],
+ question:['Question','Question'], constat:['Constat','Finding'], decision:['Décision','Decision'],
+ hypothese:['Hypothèse','Hypothesis'], recherche:['Recherche','Research'], note:['Note','Note'],
+ scenePoints:['Cubes translucides de points lumineux en suspension.','Translucent cubes of light points floating in the air.'],
+ sceneCube:['Cubes-robots à visage lumineux dans une chambre blanche.','Robot cubes with glowing faces in a white room.'],
+ sceneMask:['Masques de pluie de glyphes en apesanteur dans une chambre blanche.','Masks of falling glyphs floating in a white room.'],
+ all:['Tous','All'], modelFree:['gratuit','free'],
+ localDecision:["Qu’est-ce qu’une bonne décision ?",'What makes a good decision?'],
+ localLie:['Mentirais-tu pour être aimé ?','Would you lie to be loved?'],
+ visitor:[text=>'Question du visiteur : '+text,text=>'Visitor question: '+text],
+ followLimit:['Relance épuisée','Follow-up limit reached'], thinking:['Réflexion…','Thinking…'],
+ follow:['Poursuivre','Continue'],
+ clock:[n=>'RÉFLEXION EN COURS · '+n+' s',n=>'THINKING · '+n+' s'],
+ history:['Dernières questions','Recent questions'],
+ filterOn:['grossièretés masquées','profanity hidden'], filterOff:['grossièretés affichées','profanity shown'],
+ working:['travaille','working'], idle:['veille','idle'], ongoing:['en cours','in progress'], resting:['au repos','at rest'],
+ htmlResponse:['Le service a renvoyé une page web. Une connexion est peut-être nécessaire.','The service returned a web page. You may need to sign in.'],
+ badResponse:['Le service a renvoyé une réponse illisible.','The service returned an unreadable response.'],
+ login:['Le service demande une connexion.','The service requires you to sign in.'],
+ notFound:['Le service de questions est introuvable.','The question service could not be found.'],
+ rateLimited:['Le service reçoit trop de questions. Réessaie dans un instant.','The service is receiving too many questions. Try again shortly.'],
+ unavailable:['Le service de questions est indisponible.','The question service is unavailable.'],
+ rejected:['Le service a refusé la demande.','The service declined the request.'],
+ timedOut:[n=>'Le service n’a pas répondu dans le délai de '+n+' s.',n=>'The service did not respond within '+n+' s.'],
+ unreachable:['Impossible de joindre le service de questions.','Could not reach the question service.'],
+ fewSuggestions:['Le service a proposé moins de deux questions utilisables.','The service returned fewer than two usable questions.'],
+ shortQuestion:['Écris au moins 5 caractères.','Enter at least 5 characters.'],
+ badPhrases:['Les phrases reçues sont illisibles.','The response text is unreadable.'],
+ apiOffline:['API injoignable.','API unreachable.'],
+ followRetry:[n=>'Relance dans '+n+' s…',n=>'Retrying in '+n+' s…'],
+ followReceived:[n=>'Relance '+n+'/3 reçue.',n=>'Follow-up '+n+'/3 received.'],
+ followPrompt:[(base,hint)=>hint?'Poursuis ta réflexion sur « '+base+' » en tenant compte de cette piste : '+hint:'Poursuis ta réflexion sur « '+base+' », approfondis le raisonnement sans changer de sujet.',
+  (base,hint)=>hint?'Continue thinking about “'+base+'” and consider this hint: '+hint:'Continue thinking about “'+base+'” and go deeper without changing the subject.'],
+ transcribing:['Transcription…','Transcribing…'],
+ voiceUnavailable:['Service de transcription indisponible.','The transcription service is unavailable.'],
+ voiceRateLimited:['Trop de questions. Réessaie dans un instant.','Too many questions. Try again shortly.'],
+ nothingHeard:['Rien entendu.','No speech detected.'],
+ micUnavailable:['Micro indisponible.','Microphone unavailable.'], micDenied:['Micro refusé.','Microphone access denied.'],
+ recordingTooLarge:['Enregistrement trop volumineux.','The recording is too large.'],
+ webglLost:['Le contexte WebGL a été interrompu. Rechargez la page pour relancer la scène.','The WebGL context was lost. Reload the page to restart the scene.'],
+ webglFailed:['Impossible de démarrer la scène. Ouvrez cette page via un serveur HTTP avec un navigateur compatible WebGL 2.','Could not start the scene. Open this page over HTTP in a browser that supports WebGL 2.']
+};
+let langue=storedOption('langue','fr')==='en'?'en':'fr';
+const localise=(fr,en)=>langue==='en'?en:fr;
+function t(key,...args){const value=localise(...messages[key]);return typeof value==='function'?value(...args):value}
+const message=(key,...args)=>({key,args});
+const renderMessage=value=>value?t(value.key,...value.args):'';
+function localizedError(key,...args){const error=new Error(t(key,...args));error.i18n=message(key,...args);return error}
+function setDirectText(element,value){
+ const node=[...element.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.data.trim());
+ if(node&&node.data!==value)node.data=value;
+}
+function paintInterface(){
+ document.documentElement.lang=langue;
+ for(const [selector,fr,en,attribute] of interfaceLabels){
+  const value=localise(fr,en);
+  for(const node of document.querySelectorAll(selector)){
+   if(attribute==='parent')setDirectText(node.parentNode,value);
+   else if(attribute)for(const attr of attribute.split(' '))node.setAttribute(attr,value);
+   else setDirectText(node,value);
+  }
+ }
+ for(const node of document.querySelectorAll('#legende-puces [data-t]'))setDirectText(node,t(node.dataset.t));
+ for(const button of document.querySelectorAll('#language button'))button.setAttribute('aria-pressed',String(button.dataset.language===langue));
+}
 
 // Observation only: every valid feed response wins; failures preserve the UI.
 window.etat='idle';
@@ -579,7 +707,7 @@ const thoughtFollow=document.createElement('div');
 thoughtFollow.id='thought-follow';thoughtFollow.hidden=true;
 thoughtFollow.innerHTML='<button type="button" id="follow-note" aria-label="Écrire une piste" title="Écrire une piste">✎</button>'
  +'<button type="button" id="follow-open"><span id="follow-label">Poursuivre</span><span id="follow-count">0/3</span></button>'
- +'<form id="follow-form" hidden><input id="follow-input" type="text" maxlength="120" autocomplete="off" placeholder="Ajoute une piste…" aria-label="Piste pour poursuivre la réflexion"><button type="submit" id="follow-send" aria-label="Envoyer la piste">→</button></form>';
+ +'<form id="follow-form" hidden><input id="follow-input" type="text" maxlength="120" autocomplete="off" placeholder="Écris ta piste…" aria-label="Piste pour poursuivre la réflexion"><button type="submit" id="follow-send" aria-label="Envoyer la piste">→</button></form>';
 thoughtBubble.append(thoughtQuestion,thoughtRows,thoughtFollow);
 let pinnedRow=null;
 const marks={question:'?',recherche:'…',decision:'→',constat:'✓',hypothese:'~',note:'·'};
@@ -599,20 +727,24 @@ themeRow?.addEventListener('click',e=>{
  try{localStorage.setItem('theme-questions',themeQuestions)}catch(_){}
  peindreThemes();loadSuggestions();
 });
+let themeRequest=0;
 async function chargerThemes(){
  if(!themeRow)return;
- let liste=[];
- try{
-  const data=await apiJson('/api/pensee/themes',{cache:'no-store'},6000);
-  liste=(Array.isArray(data?.themes)?data.themes:[]).filter(t=>t&&typeof t.id==='string'&&typeof t.libelle==='string');
- }catch(_){liste=[]}
- if(!liste.length)return;
+ const request=++themeRequest;
  const pastille=(id,libelle)=>{
   const b=document.createElement('button');b.type='button';b.dataset.themeId=id;
   b.setAttribute('aria-pressed',String(id===themeQuestions));b.textContent=libelle;return b;
  };
- themeRow.replaceChildren(pastille('tous','Tous'),...liste.map(t=>pastille(t.id,t.libelle)));
- peindreThemes();
+ themeRow.replaceChildren(pastille('tous',t('all')));
+ try{
+  const data=await apiJson('/api/pensee/themes?langue='+langue,{cache:'no-store'},6000);
+  if(request!==themeRequest)return;
+  const liste=(Array.isArray(data?.themes)?data.themes:[]).filter(item=>item&&typeof item.id==='string'&&typeof item.libelle==='string');
+  if(liste.length&&themeQuestions!=='tous'&&!liste.some(item=>item.id===themeQuestions)){
+   themeQuestions='tous';saveOption('theme-questions',themeQuestions);loadSuggestions();
+  }
+  themeRow.replaceChildren(pastille('tous',t('all')),...liste.map(item=>pastille(item.id,item.libelle)));
+ }catch(_){/* La pastille Tous reste disponible hors ligne. */}
 }
 let humeurPensee=storedOption('humeur-pensee','neutre');
 if(!['neutre','bon','mauvais'].includes(humeurPensee))humeurPensee='neutre';
@@ -657,8 +789,8 @@ function peindreBulle(){
  const actif=hermesActif===true;
  const titre=hermesTitre.trim();
  bulleTache.dataset.actif=actif?'1':'0';
- bulleTache.querySelector('b').textContent=titre||(actif?'travaille':'veille');
- bulleTache.querySelector('em').textContent=actif?(hermesActivite.trim()||'en cours'):'au repos';
+ bulleTache.querySelector('b').textContent=titre||t(actif?'working':'idle');
+ bulleTache.querySelector('em').textContent=actif?(hermesActivite.trim()||t('ongoing')):t('resting');
  bulleTache.classList.toggle('on',Boolean(titre)||actif);
 }
 function etatHermes(data){
@@ -737,10 +869,13 @@ let avatarMode=storedOption('avatar','cube');
 if(!['points','cube','masque'].includes(avatarMode))avatarMode='cube';
 // La pluie de glyphes verts n'est plus une option : c'est la matière même du masque.
 let matrixRain=avatarMode==='masque';
+function paintSceneLabel(){
+ document.getElementById('scene').setAttribute('aria-label',t(avatarMode==='masque'?'sceneMask':avatarMode==='points'?'scenePoints':'sceneCube'));
+}
 function syncAvatarOptions(){
  document.querySelector('input[name="avatar"][value="'+avatarMode+'"]').checked=true;
  matrixRain=avatarMode==='masque';
- document.getElementById('scene').setAttribute('aria-label',avatarMode==='masque'?'Masques de pluie de glyphes en apesanteur dans une chambre blanche.':avatarMode==='points'?'Cubes translucides de points lumineux en suspension.':'Cubes-robots à visage lumineux dans une chambre blanche.');
+ paintSceneLabel();
 }
 document.getElementById('avatar-options').addEventListener('change',event=>{
  if(event.target.name==='avatar'){avatarMode=event.target.value;saveOption('avatar',avatarMode)}
@@ -1018,7 +1153,7 @@ function showThoughts(history){
    }
    thoughtQuestion.querySelector('.q-text').textContent=row.dataset.text;
    thoughtQuestion.title=row.dataset.text;
-   thoughtQuestion.setAttribute('aria-label','Question du visiteur : '+row.dataset.text);
+   thoughtQuestion.setAttribute('aria-label',t('visitor',row.dataset.text));
    thoughtQuestion.dataset.origine=questionState(activeId)?.origine||'ecrit';
   }
  }
@@ -1098,7 +1233,7 @@ function emotionOf(data){
  return !data||data.etat==='veille'?'veille':data.etat==='parle'?'parle':data.phrases.at(-1)?.type||'note';
 }
 function resetDisplay(){
- finishWriting();pinnedRow=null;thoughtQuestion.replaceChildren();thoughtQuestion.removeAttribute("title");thoughtRows.replaceChildren();resetMatrix();
+ finishWriting();pinnedRow=null;thoughtQuestion.replaceChildren();thoughtQuestion.removeAttribute("title");thoughtQuestion.removeAttribute("aria-label");thoughtRows.replaceChildren();resetMatrix();
  fittedRowWidth=-1;liveSnapshot=null;sourceMode='waiting';
  speechText='';lastStroke=-Infinity;
  thoughtBubble.classList.remove('has-thoughts');
@@ -1124,7 +1259,7 @@ function showAskState(){
  if(!askBlock.hidden&&!suggestionRequest)loadSuggestions();
  for(const button of suggestions.children)button.disabled=q.pending;
  askInput.disabled=q.pending;askSend.disabled=q.pending;updateThinkClock();
- setLabel(askStatus,q.pending?'':[q.status,askBlock.hidden?'':suggestionError].filter(Boolean).join(' '));
+ setLabel(askStatus,q.pending?'':[q.status,askBlock.hidden?null:suggestionError].filter(Boolean).map(renderMessage).join(' '));
  updateFollow();
 }
 function selectBox(id,persist=true){
@@ -1141,7 +1276,7 @@ function selectBox(id,persist=true){
  refreshActive();
 }
 async function readFeed(file,signal,id){
- const params=new URLSearchParams({t:Date.now()});
+ const params=new URLSearchParams({t:Date.now(),langue});
  if(id)params.set('box_id',id);
  const response=await fetch('../'+file+'?'+params,{cache:'no-store',signal});
  if(!response.ok)throw new Error(String(response.status));
@@ -1216,25 +1351,29 @@ askInput.addEventListener('input',()=>{questionState(activeId).draft=askInput.va
 const suggestions=document.getElementById('suggestions');
 const retrySuggestions=document.getElementById('suggest-retry'),localNotice=document.getElementById('local-notice');
 const thinkClock=document.getElementById('think-clock');
-const localQuestions=[
- 'Qu\'est-ce qu\'une bonne décision ?',
- 'Mentirais-tu pour être aimé ?'
-];
-let suggestionRequest=0,suggestionError='';
+const localQuestions=()=>[t('localDecision'),t('localLie')];
+let suggestionRequest=0,suggestionError=null;
+function paintModelChoices(){
+ for(const option of modelChoice?.options||[]){
+  option.dataset.labelFr??=option.textContent;
+  option.textContent=option.dataset.labelFr.replace(/ · gratuit$/u,' · '+t('modelFree'));
+ }
+}
 async function loadModelChoices(){
  if(!modelChoice)return;   // site public : la rotation est côté relais
  const catalog=await apiJson('/api/pensee/modeles',{cache:'no-store'},6000);
  for(const option of modelChoice.options){
   const model=catalog.modeles.find(item=>item.id===option.value);
   if(!model)continue;
-  option.textContent=model.label;
+  option.dataset.labelFr=model.label;
  }
+ paintModelChoices();
  fitTabletThoughts();
 }
 function updateThinkClock(){
  const q=questionState(activeId);
  thinkClock.hidden=!q.pending;
- if(q.pending)setLabel(thinkClock,'RÉFLEXION EN COURS · '+Math.floor((performance.now()-q.started)/1000)+' s');
+ if(q.pending)setLabel(thinkClock,t('clock',Math.floor((performance.now()-q.started)/1000)));
 }
 setInterval(updateThinkClock,250);
 function showSuggestions(choices){
@@ -1260,42 +1399,42 @@ async function apiJson(path,options,timeout){
   const response=await fetch(path,{...options,headers:{...(options?.headers||{}),'X-Carte-Jeton':JETON_CARTE},signal:controller.signal});
   const body=await response.text(),type=response.headers.get('Content-Type')||'';
   if(response.redirected||/^\s*</.test(body)||type.includes('text/html'))
-   throw new Error('Le service a renvoyé une page web. Une connexion est peut-être nécessaire.');
+   throw localizedError('htmlResponse');
   let data;
-  try{data=JSON.parse(body)}catch{throw new Error('Le service a renvoyé une réponse illisible.')}
+  try{data=JSON.parse(body)}catch{throw localizedError('badResponse')}
   if(!response.ok||data?.ok===false){
-   const refus=(message)=>{const erreur=new Error(message);erreur.statut=response.status;erreur.detail=data?.erreur;return erreur};
-   if([401,403].includes(response.status))throw refus('Le service demande une connexion.');
-   if(response.status===404)throw refus('Le service de questions est introuvable.');
-   if(response.status===429)throw refus('Le service reçoit trop de questions. Réessaie dans un instant.');
-   if(response.status>=500)throw refus('Le service de questions est indisponible.');
-   throw refus(typeof data?.erreur==='string'&&data.erreur.length<160?data.erreur:'Le service a refusé la demande.');
+   const refus=key=>{const error=localizedError(key);error.statut=response.status;error.detail=data?.erreur;return error};
+   if([401,403].includes(response.status))throw refus('login');
+   if(response.status===404)throw refus('notFound');
+   if(response.status===429)throw refus('rateLimited');
+   if(response.status>=500)throw refus('unavailable');
+   throw refus('rejected');
   }
   return data;
  }catch(error){
-  if(controller.signal.aborted)throw new Error('Le service n’a pas répondu dans le délai de '+timeout/1000+' s.');
-  if(error instanceof TypeError)throw new Error('Impossible de joindre le service de questions.');
+  if(controller.signal.aborted)throw localizedError('timedOut',timeout/1000);
+  if(error instanceof TypeError)throw localizedError('unreachable');
   throw error;
  }finally{clearTimeout(timer)}
 }
 async function loadSuggestions(){
  const request=++suggestionRequest;
- if(!suggestions.childElementCount)showSuggestions(localQuestions);
+ if(!suggestions.childElementCount)showSuggestions(localQuestions());
  try{
-  const data=await apiJson('/api/pensee/suggestions?n=2'+(themeQuestions!=='tous'?'&theme='+encodeURIComponent(themeQuestions):''),{cache:'no-store'},6000);
+  const data=await apiJson('/api/pensee/suggestions?n=2&langue='+langue+(themeQuestions!=='tous'?'&theme='+encodeURIComponent(themeQuestions):''),{cache:'no-store'},6000);
   const choices=[...new Set((Array.isArray(data?.questions)?data.questions:[])
    .filter(q=>typeof q==='string').map(q=>q.trim()).filter(q=>q.length>=5&&q.length<=300))].slice(0,2);
-  if(choices.length!==2)throw new Error('Le service a proposé moins de deux questions utilisables.');
+  if(choices.length!==2)throw localizedError('fewSuggestions');
   if(request!==suggestionRequest)return;
-  suggestionError='';showSuggestions(choices);
+  suggestionError=null;showSuggestions(choices);
  }catch(error){
   if(request!==suggestionRequest)return;
-  suggestionError=error.message;showSuggestions(localQuestions);
+  suggestionError=error.i18n||message('apiOffline');showSuggestions(localQuestions());
  }
  showAskState();
 }
 retrySuggestions.addEventListener('click',loadSuggestions);
-chargerThemes().then(()=>{if(themeQuestions!=='tous')loadSuggestions()});
+chargerThemes();
 // Reveal the answer in order, completing the archive if the user switches agents.
 function playReply(id,q,reply){
  if(reply.phrases?.length)window.dispatchEvent(new CustomEvent('sol-reponse',{detail:q.solHumeur||'neutre'}));
@@ -1332,7 +1471,7 @@ function playReply(id,q,reply){
 async function poserQuestion(proposal,origine){
  const id=activeId,question=proposal??askInput.value.trim(),q=questionState(id),modele=modeleChoisi();
  if(!id||q.pending||(id!=='profond'&&thoughtSource!=='profond'))return;
- if(question.length<5){q.status='Écris au moins 5 caractères.';showAskState();return}
+ if(question.length<5){q.status=message('shortQuestion');showAskState();return}
  rememberQuestion(id,question);
  q.completeReply?.();q.follow=0;q.started=performance.now();
  q.origine=origine||(proposal?'bien':'ecrit');
@@ -1344,17 +1483,17 @@ async function poserQuestion(proposal,origine){
  q.status='';showAskState();refreshActive();
  try{
   q.solHumeur=humeurPensee;
-  const d=await apiJson('/api/pensee/question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,modele,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
-  if(!Array.isArray(d?.phrases))throw new Error('Les phrases reçues sont illisibles.');
+  const d=await apiJson('/api/pensee/question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,langue,modele,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
+  if(!Array.isArray(d?.phrases))throw localizedError('badPhrases');
   const reply={modele:d.modele||modele,submitted:Date.now()/1000,etat:'veille',titre:'PENSÉE',session:'profond',question:d.question||question,tache:d.question||question,phrases:d.phrases,age_pensee:0};
   if(id==='profond')reply.feedVersion=thoughtVersion(boxes.find(b=>b.id===id));
-  if(!validThought(reply))throw new Error('Les phrases reçues sont illisibles.');
+  if(!validThought(reply))throw localizedError('badPhrases');
   if(reply.tache!==question)rememberQuestion(id,reply.tache);
   try{sessionStorage.setItem('box-reponse:'+id,JSON.stringify(reply))}catch(_){}
   q.reply=reply;q.pending=false;playReply(id,q,reply);if(!proposal)q.draft='';
   q.status='';
   if(id==='profond')loadSuggestions();
- }catch(error){q.status=error.message||'API injoignable.'}
+ }catch(error){q.status=error.i18n||message('apiOffline')}
  finally{q.pending=false;q.asked=null;if(activeId===id){showAskState();refreshActive()}}
 }
 askSend.addEventListener('click',()=>poserQuestion());
@@ -1369,11 +1508,10 @@ const followOpen=document.getElementById('follow-open'),followForm=document.getE
 function updateFollow(){
  const q=questionState(activeId),n=q.follow||0,visible=activeId==='profond'&&Boolean(q.reply)&&!q.pending&&(q.revealed||0)===0;
  followCount.textContent=n+'/3';
+ followLabel.textContent=t(n>=3?'followLimit':q.pending?'thinking':'follow');
  thoughtFollow.hidden=!visible;
  if(!visible){followForm.hidden=true;return}
- followCount.textContent=n+'/3';
  followOpen.disabled=n>=3||q.pending;
- followLabel.textContent=n>=3?'Relance épuisée':q.pending?'Réflexion…':'Poursuivre';
  const note=document.getElementById('follow-note');
  if(note)note.hidden=n>=3||q.pending;
  if(n>=3||q.pending)followForm.hidden=true;
@@ -1382,9 +1520,8 @@ async function poursuivreReflexion(texte){
  const id=activeId,q=questionState(id),piste=String(texte||'').replace(/\s+/g,' ').trim();
  if(!q.reply||q.pending||(q.follow||0)>=3)return;
  const base=String(q.reply.question||q.asked?.texte||'').replace(/\s+/g,' ').trim().slice(0,120);
- const demande=(piste.length>=3
-  ?'Poursuis ta réflexion sur « '+base+' » en tenant compte de cette piste : '+piste
-  :'Poursuis ta réflexion sur « '+base+' », approfondis le raisonnement sans changer de sujet.').slice(0,300);
+ const langueRelance=langue,demande=t('followPrompt',base,piste.length>=3?piste:'').slice(0,300);
+ q.started=performance.now();
  q.pending=true;q.follow=(q.follow||0)+1;q.status='';showAskState();updateFollow();
  try{
   // Le service refuse deux questions à moins de 12 s d'intervalle : on attend le délai annoncé
@@ -1393,18 +1530,18 @@ async function poursuivreReflexion(texte){
   for(let essai=0;essai<3&&!d;essai++){
    try{
     d=await apiJson('/api/pensee/question',{method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({question:demande,modele:modeleChoisi()||undefined,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
+     body:JSON.stringify({question:demande,langue:langueRelance,modele:modeleChoisi()||undefined,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
    }catch(error){
     const reste=Number((String(error?.detail||'').match(/(\d+)/)||[])[1]);
     if(error?.statut!==429||essai>=2||!Number.isFinite(reste))throw error;
-    q.status='Relance dans '+(reste+1)+' s…';showAskState();
+    q.status=message('followRetry',reste+1);showAskState();
     await new Promise(r=>setTimeout(r,Math.min(20,reste+1)*1000));
    }
   }
-  if(!Array.isArray(d?.phrases))throw new Error('Les phrases reçues sont illisibles.');
+  if(!Array.isArray(d?.phrases))throw localizedError('badPhrases');
   playReply(id,q,{phrases:d.phrases});
-  q.status='Relance '+q.follow+'/3 reçue.';
- }catch(error){q.follow=Math.max(0,q.follow-1);q.status=error.message||'API injoignable.'}
+  q.status=message('followReceived',q.follow);
+ }catch(error){q.follow=Math.max(0,q.follow-1);q.status=error.i18n||message('apiOffline')}
  finally{q.pending=false;if(activeId===id){showAskState();updateFollow()}}
 }
 followOpen.addEventListener('click',()=>{
@@ -1430,7 +1567,7 @@ followInput.addEventListener('keydown',e=>{
 if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
  const voiceButton=document.getElementById('ask-voice');
  const voiceType=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(type=>MediaRecorder.isTypeSupported?.(type));
- const transcribing='Transcription…',unavailable='Service de transcription indisponible.';
+ const transcribing=message('transcribing'),unavailable='voiceUnavailable';
  let voice=null;
  voiceButton.hidden=!voiceType;
 
@@ -1443,15 +1580,15 @@ if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
   session.stream?.getTracks().forEach(track=>track.stop());
   session.stream=null;
  }
- function finishVoice(session,message){
+ function finishVoice(session,key){
   if(voice!==session)return;
   voice=null;
   clearTimeout(session.timer);
   session.controller?.abort();
   releaseMicrophone(session);
   const q=questionState(session.id);
-  if(message!==undefined||q.status===transcribing){
-   q.status=message??'';
+  if(key!==undefined||q.status===transcribing){
+   q.status=key?message(key):'';
    if(activeId===session.id&&!q.pending)showAskState();
   }
   updateVoiceButton();
@@ -1473,23 +1610,23 @@ if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
   session.controller=new AbortController();
   session.timer=setTimeout(()=>session.controller.abort(),30000);
   try{
-   const response=await fetch('/api/pensee/voix',{
+   const response=await fetch('/api/pensee/voix?langue='+langue,{
     method:'POST',redirect:'error',signal:session.controller.signal,
     headers:{'X-Carte-Jeton':JETON_CARTE,'Content-Type':blob.type.split(';',1)[0]},body:blob
    });
    syncVoice();
    if(voice!==session)return;
    if(!response.ok){
-    const message=response.status===429?'Trop de questions. Réessaie dans un instant.':
-     response.status===422?'Rien entendu.':unavailable;
-    finishVoice(session,message);
+    const key=response.status===429?'voiceRateLimited':
+          response.status===422?'nothingHeard':unavailable;
+         finishVoice(session,key);
     return;
    }
    const data=await response.json();
    syncVoice();
    if(voice!==session)return;
    const texte=typeof data?.texte==='string'?data.texte.trim():'';
-   if(!data?.ok||texte.length<5){finishVoice(session,data?.ok?'Rien entendu.':unavailable);return}
+   if(!data?.ok||texte.length<5){finishVoice(session,data?.ok?'nothingHeard':unavailable);return}
    finishVoice(session,'');
    askInput.value=texte;
    q.draft=texte;
@@ -1506,10 +1643,10 @@ if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
  function stopVoice(){
   const session=voice;
   clearTimeout(session.timer);
-  if(performance.now()-session.started<400){finishVoice(session,'Rien entendu.');return}
+  if(performance.now()-session.started<400){finishVoice(session,'nothingHeard');return}
   session.phase='transcription';
   updateVoiceButton();
-  try{session.recorder.stop()}catch{finishVoice(session,'Micro indisponible.')}
+  try{session.recorder.stop()}catch{finishVoice(session,'micUnavailable')}
   releaseMicrophone(session);
  }
  async function startVoice(){
@@ -1525,14 +1662,14 @@ if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
    session.recorder=recorder;
    const chunks=[];
    recorder.addEventListener('dataavailable',event=>{if(event.data.size)chunks.push(event.data)});
-   recorder.addEventListener('error',()=>finishVoice(session,'Micro indisponible.'));
+   recorder.addEventListener('error',()=>finishVoice(session,'micUnavailable'));
    recorder.addEventListener('stop',()=>{
     syncVoice();
     if(voice!==session)return;
-    if(session.phase!=='transcription'){finishVoice(session,'Micro indisponible.');return}
+    if(session.phase!=='transcription'){finishVoice(session,'micUnavailable');return}
     const blob=new Blob(chunks,{type:chunks[0]?.type||recorder.mimeType||voiceType});
-    if(!blob.size){finishVoice(session,'Rien entendu.');return}
-    if(blob.size>12*1024*1024){finishVoice(session,'Enregistrement trop volumineux.');return}
+    if(!blob.size){finishVoice(session,'nothingHeard');return}
+    if(blob.size>12*1024*1024){finishVoice(session,'recordingTooLarge');return}
     transcribeVoice(session,blob);
    });
    recorder.start();
@@ -1541,7 +1678,7 @@ if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
    session.timer=setTimeout(stopVoice,60000);
    updateVoiceButton();
   }catch(error){
-   finishVoice(session,['NotAllowedError','SecurityError'].includes(error.name)?'Micro refusé.':'Micro indisponible.');
+   finishVoice(session,['NotAllowedError','SecurityError'].includes(error.name)?'micDenied':'micUnavailable');
   }
  }
  voiceButton.addEventListener('click',()=>{if(voice?.phase==='recording')stopVoice();else startVoice()});
@@ -1553,10 +1690,27 @@ if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder==='function'){
  },true);
  addEventListener('pagehide',()=>{if(voice)finishVoice(voice)});
 }
+let sceneError=null;
+window.afficherErreur=function(key){
+ sceneError=key;
+ document.body.classList.add('failed');document.getElementById('error').textContent=t(key);
+};
+paintInterface();paintModelChoices();
+document.getElementById('language').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-language]');
+ if(!button||button.dataset.language===langue)return;
+ langue=button.dataset.language;saveOption('langue',langue);
+ paintInterface();paintSceneLabel();paintModelChoices();peindreBulle();
+ if(sceneError)document.getElementById('error').textContent=t(sceneError);
+ const visitor=thoughtQuestion.querySelector('.q-text');
+ if(visitor)thoughtQuestion.setAttribute('aria-label',t('visitor',visitor.textContent));
+ suggestionError=null;showSuggestions(localQuestions());
+ chargerThemes();loadSuggestions();showAskState();restartPoll();
+ window.dispatchEvent(new Event('thinky-language-change'));
+});
 if(location.protocol!=='file:')loadModelChoices().catch(()=>{});
 selectBox(primaryId,false);
 if(location.protocol!=='file:'){pollThought();setInterval(pollThought,2000)}
-window.afficherErreur=function(message){document.body.classList.add('failed');document.getElementById('error').textContent=message};
 </script>
 <script type="module">
 try {
@@ -2379,9 +2533,9 @@ function projectPlaque(){
  plaqueCanvas.style.transform='matrix3d('+matrix.join(',')+')';
 }
 const plaqueMarks=[
- ['question','Question','#d9a93c'],['constat','Constat','#2f9c7c'],
- ['decision','Décision','#c9862e'],['hypothese','Hypothèse','#4a8fd0'],
- ['recherche','Recherche','#8a76d8'],['note','Note','#8b929d']
+ ['question','#d9a93c'],['constat','#2f9c7c'],
+ ['decision','#c9862e'],['hypothese','#4a8fd0'],
+ ['recherche','#8a76d8'],['note','#8b929d']
 ];
 const plaqueFont='"IBM Plex Mono",monospace';
 let plaqueSignature='',plaqueWithThoughts=false;
@@ -2477,22 +2631,22 @@ function drawPlaque(format,number){
   ctx.restore();
  }
  if(tag){
-  label('CHAMBRE '+number,inset,21,13,'#b8ffce',true);
+  label(t('room')+' '+number,inset,21,13,'#b8ffce',true);
   label('AGENT '+NOM_AGENT,96,21,10,'#d1e4d9');
  }else if(slim){
-  label('CHAMBRE '+number,inset,18,14,'#b8ffce',true);
+  label(t('room')+' '+number,inset,18,14,'#b8ffce',true);
   label('AGENT '+NOM_AGENT,inset,32,11,'#d1e4d9');
  }else if(compact){
-  label('CHAMBRE '+number,inset,32,21,'#b8ffce',true);
+  label(t('room')+' '+number,inset,32,21,'#b8ffce',true);
   label('AGENT '+NOM_AGENT,157,31,13,'#d1e4d9');
  }else{
-  label('CHAMBRE',inset,29,15,'#b8d5c4',true);
+  label(t('room'),inset,29,15,'#b8d5c4',true);
   label(number,inset-2,87,67,'#9bf9b8',true);
   label('AGENT '+NOM_AGENT,inset,108,14,'#b8d5c4');
  }
  line([[inset,split],[w-inset,split]],'#526d61');
  line([[inset,split],[inset+24,split]],'#9cebb6',2);
- plaqueMarks.forEach(([type,name,color],i)=>{
+ plaqueMarks.forEach(([type,color],i)=>{
   const cols=slim?1:compact?3:2;
   const x=inset+(i%cols)*(tag?82:compact?102:154);
   const y=tag?41+Math.floor(i/2)*16:slim?49+i*15:split+(compact?22:27)+Math.floor(i/cols)*(compact?24:27);
@@ -2504,12 +2658,12 @@ function drawPlaque(format,number){
   ctx.textAlign='center';ctx.textBaseline='middle';
   label(marks[type],x+side/2,y,slim||tag?10:compact?13:15,color,true);
   ctx.textAlign='left';
-  label(name,x+side+4,y,tag?11.5:slim?12:compact?14:16,'#e5f0e8');
+  label(t(type),x+side+4,y,tag?11.5:slim?12:compact?14:16,'#e5f0e8');
   ctx.textBaseline='alphabetic';
  });
  plaqueCanvas.style.width=w+'px';plaqueCanvas.style.height=h+'px';
  composerPlaque();
- plaqueCanvas.setAttribute('aria-label','CHAMBRE '+number+' / AGENT '+NOM_AGENT);
+ plaqueCanvas.setAttribute('aria-label',t('room')+' '+number+' / AGENT '+NOM_AGENT);
 }
 
 function paintPlaque(){
@@ -2527,7 +2681,7 @@ function paintPlaque(){
  let format=compact?'bandeau':'portrait';
  if(besideActor)format=sideSpace>=164?'cartouche':'colonne';
  const number=String((actors[0]?.bay??0)+1).padStart(2,'0');
- const signature=[format,number,NOM_AGENT].join('/');
+ const signature=[format,number,NOM_AGENT,langue].join('/');
  if(signature!==plaqueSignature){drawPlaque(format,number);plaqueSignature=signature}
  const logicalWidth=plaqueCanvas.width/3,logicalHeight=plaqueCanvas.height/3;
  let displayWidth,x,y;
@@ -3406,6 +3560,7 @@ function resize(){
  window.positionThoughtBubble();
 }
 addEventListener('resize',resize);addEventListener('avatar-change',resize);
+addEventListener('thinky-language-change',paintPlaque);
 
 // A small read-only diagnostics API makes the rendered behavior testable.
 window.sceneRobot={get infos(){return{ready,spin:{offset:spinOffset,vitesse:spinSpeed,tangage:pitchOffset,tangageVitesse:pitchSpeed,pris:held!==null},avatar:avatarMode,matrixRain,revision:THREE.REVISION,etat:state,expression,color:'#'+ledColor.getHexString(),faceWeights:[...faceWeights],speech:matrixUniforms.speech.value,tilt:robot.rotation.z,yaw:robot.rotation.y,blink:matrixUniforms.blink.value,blinkCount,nextBlink,matrixSize:window.solGlyphs.length,matrixGrid:20,matrixAtlas:[128,256],morality:solMoral.value,neighborReveal:solReveal.value,neighborReveals:solReveals,neighborNext:solNext,neighborInterval:[40,90],neighborHold:solHold,sol2:{rainStrength:solRainStrength.value,rainLinearChannelDropMax:solRainStrength.value*.72,rainSrgbBound255:255*(1-Math.pow(1-solRainStrength.value*.72,1/2.4)),panelRainStrength:0,col:[solCol.value.x,solCol.value.y],colFade:solColFade.value,colCible:solColCible.value,panelBounds:solPanel.value.toArray(),addedDrawCalls:0,addedTriangles:0,recessDepth:.22,frameWidth:.04,captureVerified:false},gazeDegrees:[gaze.x/maxGaze*6,gaze.y/maxGaze*6],software,gpu,fps:Math.round(fps*10)/10,pixelRatio:ratio,renderWidth:rt.width,renderHeight:rt.height,drawCalls:renderer.info.render.calls,points:actorPointCount,triangles:renderer.info.render.triangles,robotY:robot.position.y,robotScale:robot.scale.x,matrixTime:matrixUniforms.time.value,cameraPosition:camera.position.toArray(),cameraFov:camera.fov,tablet:tabletLayout.matches,reduceMotion:reduced.matches,geometryTriangles:rooms.reduce((total,room)=>total+room.geometry.attributes.position.count/3,0),cameraAzimuth,cameraElevation,cameraDistance,antialias:rt.samples?'MSAA 4× + FXAA':'FXAA',postPasses:3,bloomSize:[bloomDown.width,bloomDown.height,bloomUp.width,bloomUp.height],filmGrain:postUniforms.filmGrain.value,bubbleLimit,boxes:framedActors.map(a=>({id:a.id,decorative:false,slot:a.bay,x:a.labelAnchorX,y:a.labelAnchorY,scale:a.body.scale.x})),robotBounds:{...robotBounds},cell:{largeur:cellWidth,largeurInterieure:cellWidth-wallThickness,hauteur:cellHeight,profondeur:cellDepth,areteAvatar:activeScale*1.36,pieces:bays.map((p,slot)=>({x:p.x,z:p.z,mitoyenne:bays.length>1,agent:actors.find(a=>a.bay===slot)?.id})).sort((a,b)=>a.x-b.x),epaisseur:wallThickness}}},get renderer(){return renderer},setFXAA(enabled){postUniforms.fxaa.value=Boolean(enabled);backdropValid=false}};
@@ -3416,7 +3571,7 @@ window.sceneRobot.exposition=valeur=>{renderer.toneMappingExposure=valeur;render
 // laissait l'ancien fond clair collé à l'écran.
 window.sceneRobot.invaliderFond=()=>{backdropValid=false;};
 window.sceneRobot.testerVoisin=secondes=>{solNext=performance.now()/1000+Math.max(0,Number(secondes)||0);};
-canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();window.afficherErreur('Le contexte WebGL a été interrompu. Rechargez la page pour relancer la scène.');renderer.setAnimationLoop(null)});
+canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();window.afficherErreur('webglLost');renderer.setAnimationLoop(null)});
 function animate(now){
  const elapsedSeconds=Math.max(0,(now-last)/1000),dt=Math.min(elapsedSeconds,.05);last=now;
  if(document.hidden)return;
@@ -3544,7 +3699,7 @@ actors[0].focus=spring(1,1,210,20);
 resize();
 renderer.setAnimationLoop(animate);
 } catch(error){
- window.afficherErreur('Impossible de démarrer la scène. Ouvrez cette page via un serveur HTTP avec un navigateur compatible WebGL 2. '+error.message);
+ window.afficherErreur('webglFailed');
  console.error(error);
 }
 </script>
@@ -3576,7 +3731,6 @@ renderer.setAnimationLoop(animate);
 
     const aside = document.createElement('aside');
     aside.id = 'historique';
-    aside.setAttribute('aria-label', 'Dernières questions');
     const liste = document.createElement('ol');
     const bascule = document.createElement('button');
     bascule.type = 'button';
@@ -3584,8 +3738,12 @@ renderer.setAnimationLoop(animate);
     aside.append(liste, bascule);
     document.getElementById('display').append(aside);
 
-    const libelle = () => { bascule.textContent = filtre ? 'grossièretés masquées' : 'grossièretés affichées'; };
+    const libelle = () => {
+      aside.setAttribute('aria-label', t('history'));
+      bascule.textContent = t(filtre ? 'filterOn' : 'filterOff');
+    };
     libelle();
+    window.addEventListener('thinky-language-change', libelle);
 
     function remplir(questions) {
       liste.textContent = '';

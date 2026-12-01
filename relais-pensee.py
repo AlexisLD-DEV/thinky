@@ -28,17 +28,27 @@ import urllib.request
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    from themes_en import THEMES_EN
+except ImportError:
+    THEMES_EN = {}
+
+
+def langue_effective(langue):
+    return 'en' if langue == 'en' and THEMES_EN else 'fr'
+
+
 RACINE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(RACINE, 'public')
 GROQ = 'https://api.groq.com/openai/v1/chat/completions'
 GROQ_VOIX = 'https://api.groq.com/openai/v1/audio/transcriptions'
 
 
-def transcrire(audio: bytes, mime: str = 'audio/webm') -> str:
-    """Transcrit un vocal en français avec Groq Whisper (gratuit)."""
+def transcrire(audio: bytes, mime: str = 'audio/webm', langue: str = 'fr') -> str:
+    """Transcrit un vocal dans la langue demandée avec Groq Whisper."""
     frontiere = '----pensee' + os.urandom(12).hex()
     corps = b''
-    for nom, val in (('model', 'whisper-large-v3-turbo'), ('language', 'fr'),
+    for nom, val in (('model', 'whisper-large-v3-turbo'), ('language', langue),
                      ('response_format', 'json'), ('temperature', '0')):
         corps += (f'--{frontiere}\r\nContent-Disposition: form-data; name="{nom}"'
                   f'\r\n\r\n{val}\r\n').encode()
@@ -92,6 +102,25 @@ except ImportError:  # dépôt public : même format, humeurs neutres
 
     # Les trois humeurs du produit (bon / mauvais) sont volontairement absentes du dépôt public.
     HUMEURS = {'neutre': '', 'bon': '', 'mauvais': ''}
+
+SYSTEME_EN = (
+    "You are Thought, an entity that thinks aloud, exclusively in English. "
+    "Write exactly five or six lines, with no preamble, numbering, or labels. "
+    "Begin each line with exactly one marker and a space: '·' observation, '~' hypothesis, "
+    "'✓' finding, '→' decision, '…' inquiry. Do not use any of these markers inside a line. "
+    "Each line is one complete sentence of 8 to 14 words, ending in punctuation. "
+    "Never use a French word, even if the question is in French. "
+    "The last line starts with '→' and takes a clear side in a statement, never a question. "
+    "Weigh both sides if needed, but make a firm decision without hedging."
+)
+try:
+    from prompts_prives import HUMEURS_EN
+except ImportError:
+    HUMEURS_EN = {
+        'neutre': '',
+        'bon': 'Be warm, generous, and encouraging; close with a constructive decision.',
+        'mauvais': 'Be scornful and cutting; target ideas and actions, never groups of people.',
+    }
 
 MARQUEURS = {'·': 'note', '~': 'hypothese', '✓': 'constat', '→': 'decision', '…': 'recherche', '?': 'question'}
 
@@ -208,6 +237,7 @@ def phrases(texte, question):
 
     Chaque ligne porte un marqueur (·, ~, ✓, →, …) qui devient son type : la page
     affiche alors le bon symbole et la bonne couleur au lieu d'un « · » partout.
+    Le découpage par marqueur et ponctuation ne dépend pas de la langue.
     """
     etapes = []
     for brute in texte.splitlines():
@@ -253,25 +283,46 @@ def phrases(texte, question):
             for i, (typ, e) in enumerate(propres)]
 
 
-SUSPECT = re.compile(
-    r'phrase\s*\d|starts|\byes\b|undefined|\bnull\b|\{\{|\[\]|\bTODO\b'
+GABARIT_SUSPECT = (
+    r'undefined|\bnull\b|\{\{|\[\]|\bTODO\b'
     r'|\btype\s+(?:note|constat|hypoth|d[ée]cision|recherche|conclusion)'
     r'|\b\d+\s*(?:mots?|words?)\b'
-    r'|\b(?:json|prompt|consigne)\b', re.I)
+    r'|\b(?:json|prompt|consigne)\b')
+SUSPECT = re.compile(r'phrase\s*\d|starts|\byes\b|' + GABARIT_SUSPECT, re.I)
+SUSPECT_EN = re.compile(r'(?:phrase|line)\s*\d|\btype\s+(?:observation|hypothesis|finding|decision|inquiry)\b|'
+                        + GABARIT_SUSPECT, re.I)
+ANGLAIS = re.compile(r'\b(this|the|and|that|with|from|your|words?|affirms|answer|because)\b', re.I)
+FRANCAIS = re.compile(r'\b(le|la|les|des|une|est|pas|que|qui|pour|dans|sur|avec)\b', re.I)
+LIGNE_EN = re.compile(r'[·~✓→…] +[^·~✓→…]+[.!?]')
 
 
-def qualite(listes):
-    """Refuse une réponse qui sent le déraillement de modèle (fragments, gabarit, anglais)."""
-    if len(listes) < 3:
-        return False
-    anglais = re.compile(r'\b(this|the|and|that|with|from|your|words?|affirms|answer|because)\b', re.I)
+def format_anglais(texte):
+    """Vérifie les vrais marqueurs et la fin avant le nettoyage permissif de phrases()."""
+    lignes = texte.strip().splitlines()
+    return (5 <= len(lignes) <= 6
+            and all(LIGNE_EN.fullmatch(ligne.strip()) for ligne in lignes)
+            and lignes[-1].strip().startswith('→') and '?' not in lignes[-1])
+
+
+def qualite(listes, langue='fr'):
+    """Refuse les fragments, gabarits et réponses dans l'autre langue."""
+    if langue == 'en':
+        if not 5 <= len(listes) <= 6 or listes[-1].get('type') != 'decision':
+            return False
+        if '?' in (listes[-1].get('texte') or ''):
+            return False
+        suspect, langue_interdite = SUSPECT_EN, FRANCAIS
+    else:
+        if len(listes) < 3:
+            return False
+        suspect, langue_interdite = SUSPECT, ANGLAIS
     for p in listes:
         t = (p.get('texte') or '').strip()
-        if SUSPECT.search(t) or len(t) < 12:
+        if suspect.search(t) or len(t) < 12:
             return False
         if ' ' not in t:
             return False
-        if anglais.search(t):
+        if langue_interdite.search(t):
             return False
         if '/' in t[:40] or ':' in t[:26]:
             return False
@@ -284,25 +335,27 @@ def qualite(listes):
     return True
 
 
-def flux_public(ip):
+def flux_public(ip, langue='fr'):
     """Flux servi à la place de `pensees.json` : aucune session de travail.
 
     Si ce visiteur vient de poser une question (moins de 10 min), sa dernière réponse
     est servie ici : la page la garde à l'écran, puisque l'affichage suit le flux.
     """
     now = time.time()
+    anglais = langue == 'en'
     boite = {
-        'id': 'profond', 'label': 'Pensée', 'type': 'profond', 'etat': 'veille',
-        'titre': 'PENSÉE', 'question': '', 'phrases': [],
+        'id': 'profond', 'label': 'Thought' if anglais else 'Pensée', 'type': 'profond', 'etat': 'veille',
+        'titre': 'THOUGHT' if anglais else 'PENSÉE', 'question': '', 'phrases': [],
         'session_titre': '', 'session_source': 'groq', 'session_debut': int(now),
-        'tache': '', 'activite': 'attend une question', 'age_pensee': 0,
+        'tache': '', 'activite': 'awaiting a question' if anglais else 'attend une question', 'age_pensee': 0,
     }
-    memo = _reponses.get(ip) if ip else None
+    memo = _reponses.get((ip, langue)) if ip else None
     if memo and now - memo['t'] < DUREE_MEMOIRE:
         boite.update({
             'question': memo['question'], 'phrases': memo['phrases'],
             'session_debut': int(memo['t']), 'tache': memo['question'],
-            'activite': 'a répondu', 'age_pensee': round(now - memo['t'], 1), 'etat': 'pense',
+            'activite': 'answered' if anglais else 'a répondu',
+            'age_pensee': round(now - memo['t'], 1), 'etat': 'pense',
         })
     return {'genere': int(now), 'boxes': [boite]}
 
@@ -895,14 +948,14 @@ def masquer(texte):
     return texte
 
 
-def enregistrer_question(question, theme=None, humeur='neutre'):
+def enregistrer_question(question, theme=None, humeur='neutre', langue='fr'):
     """Une panne du stockage ne doit jamais empêcher la réponse HTTP."""
     try:
         question = question.strip()[:300]
         if not question:
             return
         ligne = {'t': datetime.now().astimezone().isoformat(timespec='seconds'),
-                 'q': question, 'humeur': humeur}
+                 'q': question, 'humeur': humeur, 'langue': langue}
         if isinstance(theme, str) and theme.strip():
             ligne['theme'] = theme.strip()[:100]
         with _historique_verrou:
@@ -1079,24 +1132,30 @@ class Relais(BaseHTTPRequestHandler):
         if chemin == '/api/public/pensee/themes':
             return self.liste_themes()
         if chemin in ('/pensees.json', '/pensee.json', '/profond.json'):
-            return self.envoyer(200, flux_public(self.ip()))
+            return self.envoyer(200, flux_public(self.ip(), self.langue()))
         if chemin.startswith('/api/'):
             return self.envoyer(404, {'ok': False, 'erreur': 'route inconnue'})
         return self.fichier(chemin)
 
+    def langue(self, requete=None):
+        if requete is None:
+            requete = parse_qs(urlsplit(self.path).query)
+        return langue_effective(requete.get('langue', ['fr'])[0])
+
     def suggestions(self):
         """Deux questions du même thème : formulation exigeante (vert) et non consensuelle (rouge)."""
-        from urllib.parse import urlparse, parse_qs
-        requete = parse_qs(urlparse(self.path).query)
+        requete = parse_qs(urlsplit(self.path).query)
+        themes = THEMES_EN if self.langue(requete) == 'en' else THEMES
         demande = (requete.get('theme') or [''])[0].strip().lower()
-        cle = demande if demande in THEMES else random.choice(list(THEMES))
-        label, bien, mal = THEMES[cle]
+        cle = demande if demande in themes else random.choice(list(themes))
+        label, bien, mal = themes[cle]
         return self.envoyer(200, {'ok': True, 'theme': cle, 'libelle': label,
                                   'questions': [random.choice(bien), random.choice(mal)]})
 
     def liste_themes(self):
+        themes = THEMES_EN if self.langue() == 'en' else THEMES
         return self.envoyer(200, {'ok': True,
-                                  'themes': [{'id': cle, 'libelle': valeur[0]} for cle, valeur in THEMES.items()]})
+                                  'themes': [{'id': cle, 'libelle': valeur[0]} for cle, valeur in themes.items()]})
 
     def voix(self):
         """Transcription d'un vocal (Groq Whisper), même quota que les questions."""
@@ -1109,7 +1168,7 @@ class Relais(BaseHTTPRequestHandler):
         audio = self.rfile.read(taille)
         mime = (self.headers.get('Content-Type') or 'audio/webm').split(';')[0].strip()
         try:
-            texte = transcrire(audio, mime)
+            texte = transcrire(audio, mime, self.langue())
         except Exception as e:
             self.log_message('groq voix: %s', type(e).__name__)
             return self.envoyer(502, {'ok': False, 'erreur': 'Le service est momentanément indisponible.'})
@@ -1137,13 +1196,17 @@ class Relais(BaseHTTPRequestHandler):
             cle_modele = DEFAUT
         if len(question) < 5:
             return self.envoyer(400, {'ok': False, 'erreur': 'question trop courte'})
+        langue = langue_effective(corps.get('langue'))
+        systeme, humeurs = (SYSTEME_EN, HUMEURS_EN) if langue == 'en' else (SYSTEME, HUMEURS)
         humeur = str(corps.get('humeur') or 'neutre').strip().lower()
-        if humeur not in HUMEURS:
+        if humeur not in humeurs:
             humeur = 'neutre'
+        ton = humeurs[humeur]
+        contenu = systeme + (' ' if langue == 'en' and ton else '') + ton
         ok, message = quota(self.ip())
         if not ok:
             return self.envoyer(429, {'ok': False, 'erreur': message})
-        enregistrer_question(question, corps.get('theme'), humeur)
+        enregistrer_question(question, corps.get('theme'), humeur, langue)
         debut = time.time()
         texte = None
         choisi = cle_modele
@@ -1154,12 +1217,16 @@ class Relais(BaseHTTPRequestHandler):
         listes = None
         for essai in essais:
             try:
-                texte = demander([{'role': 'system', 'content': SYSTEME + HUMEURS[humeur]},
+                texte = demander([{'role': 'system', 'content': contenu},
                                   {'role': 'user', 'content': question}], essai,
                                  temperature=1.05 if humeur == 'mauvais' else 0.7)
+                if langue == 'en' and not format_anglais(texte):
+                    raise ValueError('format de réponse illisible')
                 essai_listes = phrases(texte, question)
+                if langue == 'en' and len(essai_listes) != len(texte.strip().splitlines()):
+                    raise ValueError('découpage de réponse illisible')
                 # Un modèle qui répond du charabia est traité comme une panne : on essaie le suivant.
-                if not qualite(essai_listes):
+                if not qualite(essai_listes, langue):
                     raise ValueError('réponse illisible')
                 listes = essai_listes
                 cle_modele = essai
@@ -1170,7 +1237,7 @@ class Relais(BaseHTTPRequestHandler):
             return self.envoyer(502, {'ok': False, 'erreur': MODELES[choisi]['label']
                                       + ' ne répond pas pour le moment. Essaie un autre modèle.'})
         duree = round(time.time() - debut, 2)
-        _reponses[self.ip()] = {'t': time.time(), 'question': question, 'phrases': listes}
+        _reponses[self.ip(), langue] = {'t': time.time(), 'question': question, 'phrases': listes}
         return self.envoyer(200, {'ok': True, 'modele': cle_modele, 'question': question,
                                   'duree': duree, 'phrases': listes})
 

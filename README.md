@@ -4,7 +4,7 @@ Une pièce close, un agent de verre qui lévite, une question à laquelle il doi
 L'agent ne se dérobe pas : on lui demande s'il faut sauver un enfant ou un adulte, il tranche.
 
 **[thinky.fr](https://thinky.fr)** · page d'un seul fichier HTML · relais Python sans dépendance ·
-520 dilemmes
+520 dilemmes en français, 88 en anglais · interface FR/EN
 
 ![La chambre de pensée](docs/captures/hero.jpg)
 
@@ -32,6 +32,7 @@ rotation, sans jamais casser la lévitation.*
 |---|---|
 | **Dilemmes** | 520 questions réparties sur 11 thèmes (Actualité, Amour, Travail, Argent, Mort, Famille, Justice, Liberté, Pouvoir, Technique, Écologie), tirées par l'API |
 | **Humeur** | Neutre / Bon / Mauvais — oriente le ton de la réponse, mémorisée d'une visite à l'autre |
+| **Langues** | sélecteur FR · EN en haut à droite : interface, questions proposées, thèmes et réponse de l'agent dans la langue choisie, sans rechargement ; le choix est mémorisé |
 | **Réponse** | flux en 5-6 lignes, chaque ligne typée par un marqueur, dernière ligne décisive ; voix et animation labiale |
 | **Mémoire visible** | panneau mural 3D qui liste les réponses, classées et colorées par nature |
 | **Historique public** | les dernières questions posées, en texte flottant à droite, cliquables pour les reposer, avec filtre de grossièretés |
@@ -75,15 +76,16 @@ explicite, CSP stricte sur la page publique (`connect-src` limité à la page et
 
 | Route | Méthode | Rôle |
 |---|---|---|
-| `/api/public/pensee/question` | POST | `{question, humeur, theme}` → réponse découpée en phrases typées |
-| `/api/public/pensee/suggestions` | GET | deux questions à proposer, filtrées par `theme` |
-| `/api/public/pensee/themes` | GET | liste des thèmes et de leurs libellés |
+| `/api/public/pensee/question` | POST | `{question, humeur, theme, langue}` → réponse découpée en phrases typées (`langue` : `fr` par défaut, `en`) |
+| `/api/public/pensee/suggestions` | GET | deux questions à proposer, filtrées par `theme` et `langue` |
+| `/api/public/pensee/themes` | GET | liste des thèmes et de leurs libellés (`langue=fr/en`) |
 | `/api/public/pensee/historique` | GET | dernières questions ; `n` (1-100) et `filtrer=0/1` |
-| `/pensees.json` | GET | flux public des pensées publiées |
+| `/api/public/pensee/voix` | POST | transcription d'un vocal (`?langue=fr/en`) |
+| `/pensees.json` | GET | flux public des pensées publiées (`?langue=fr/en`) |
 
 Quota : **15 questions par minute** et par IP, réponse `429` explicite au-delà. Aucune donnée
 personnelle n'est stockée : ni IP, ni identifiant, ni empreinte — seulement l'horodatage, le texte
-de la question et l'humeur.
+de la question, l'humeur et la langue.
 
 ## Qualité
 
@@ -116,6 +118,8 @@ neutre qui conserve le format de réponse mais pas le caractère.
 # prompts_prives.py
 SYSTEME = "…votre consigne de format…"
 HUMEURS = {'neutre': '', 'bon': '…', 'mauvais': '…'}
+# facultatif : HUMEURS_EN = {'neutre': '', 'bon': '…', 'mauvais': '…'}
+# (sans ce fichier, le relais garde l'invite anglaise publique et des humeurs neutres)
 ```
 
 ## Structure
@@ -123,6 +127,7 @@ HUMEURS = {'neutre': '', 'bon': '…', 'mauvais': '…'}
 ```
 index.html            page complète (scène, interface, chambre)
 relais-pensee.py      API : questions, thèmes, historique, quota, rotation de modèles
+themes_en.py          questions et libellés anglais (4 + 4 par thème)
 fabriquer-public.py   build de la version publiée
 qa-passe-o.cjs        harnais de QA (Chromium + CDP)
 verifier-passe-o.py   verdict à partir des mesures
