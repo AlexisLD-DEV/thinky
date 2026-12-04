@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Thinky</title>
+<title>Thinky.fr</title>
 <meta name="description" content="Une chambre close, un agent de verre, une question. Chaque réponse décide de ce qu'il devient : le bien, le mal, ou l'esquive.">
 <link rel="canonical" href="https://thinky.fr/">
 <meta property="og:type" content="website">
@@ -412,12 +412,12 @@ body[data-theme="sombre"]{--panel-paper:rgba(16,18,25,.18);--panel-ink:#fffaf1;-
 #suggestions button.sug-mal span{color:#9e2f1f}
 /* Humeur de l'agent : trois pastilles sous la zone de texte. Elles orientent la réponse. */
 #ask-humeur,#ask-themes{display:flex;align-items:center;justify-content:center;gap:6px;margin:7px 2px 0}
-#ask-themes{overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding-bottom:2px}
-#ask-themes::-webkit-scrollbar{display:none}
-#ask-themes button{white-space:nowrap}
+#ask-themes{flex-wrap:wrap;justify-content:flex-start;padding-bottom:2px}
+#ask-themes button{flex:0 0 auto;white-space:nowrap}
 #ask-humeur button,#ask-themes button,#language button{--vote:#8b929d;display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--vote) 32%,transparent);
  border-radius:999px;padding:2px 8px 2px 2px;background:transparent;color:color-mix(in srgb,var(--vote) 78%,var(--panel-ink));
  font:500 10.5px/1 var(--font-pensee);opacity:.55;cursor:pointer;transition:opacity .15s ease,border-color .15s ease,background .15s ease}
+#ask-themes button{opacity:.9;color:var(--panel-ink)}
 #ask-humeur button[data-humeur="bon"]{--vote:#2f9c7c}
 #ask-humeur button[data-humeur="mauvais"]{--vote:#c0392b}
 #ask-humeur button:hover,#ask-humeur button:focus-visible,#ask-themes button:hover,#ask-themes button:focus-visible,#language button:is(:hover,:focus-visible){opacity:.95;border-color:color-mix(in srgb,var(--vote) 65%,transparent)}
@@ -429,7 +429,7 @@ body[data-theme="sombre"] #settings{--language-paper:#101219f2;--language-active
 /* Les quotas suivent le formulaire dans une grille, sans recouvrir la scène ou l’historique. */
 #ask-dock{position:absolute;z-index:4;bottom:calc(26px + var(--safe-bottom));
  left:max(calc(16px + var(--safe-left)),calc(50% - 310px));right:calc(16px + var(--safe-right));
- display:grid;grid-template-columns:minmax(0,620px) minmax(234px,264px);gap:14px;align-items:end;pointer-events:none}
+ display:grid;grid-template-columns:minmax(0,620px) minmax(0,320px);gap:14px;align-items:end;pointer-events:none}
 #ask-dock:not(:has(>#ask-block:not([hidden]))){display:none}
 #ask-dock>#ask-block{position:static;transform:none;width:auto;min-width:0;pointer-events:auto}
 body[data-layout="echo"] #ask-dock{bottom:8px}
@@ -440,22 +440,22 @@ body[data-layout="echo"] #ask-dock{bottom:8px}
 #model-choice:focus-visible{outline:2px solid #647b96}
 body[data-theme="sombre"] #model-choice{color-scheme:dark;background:#242d38;color:#ecf0f3;border-color:#637186}
 body[data-theme="sombre"] #model-choice:focus-visible{outline-color:#aabed2}
-#quotas{--quota-ink:#283540;--quota-muted:#4a5865;--quota-stale:#725331;--quota-rule:#cad2d7;
- min-width:0;padding:11px 12px;border:1px solid #bdc9d2;border-radius:14px;background:#edf0f2;color:var(--quota-ink);
- box-shadow:0 4px 16px #27344518;font:400 11px/1.3 var(--font-pensee);pointer-events:auto}
-body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--quota-stale:#ddbf95;--quota-rule:#465160;
+#quotas{--quota-ink:#283540;--quota-muted:#4a5865;--quota-stale:#725331;
+ min-width:0;padding:9px 10px;border:1px solid #bdc9d2;border-radius:14px;background:#edf0f2;color:var(--quota-ink);
+ box-shadow:0 4px 16px #27344518;font:400 12px/1.25 Arial,system-ui,sans-serif;pointer-events:auto}
+body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--quota-stale:#ddbf95;
  background:#202832;border-color:#495663}
 #quotas[hidden],#thought-model[hidden]{display:none}
-#quotas-title{margin:0 0 6px;font:700 12px/1.2 var(--font-pensee);letter-spacing:.04em}
-#quotas-list{list-style:none;margin:0;padding:0;display:grid;gap:3px}
-#quotas-list li{min-width:0;display:grid;gap:2px;padding:4px 7px;border-radius:5px;border-inline-start:2px solid var(--model-mark)}
-#quotas-list li[aria-current="true"]{background:color-mix(in srgb,var(--model-mark) 17%,transparent)}
+#quotas-title{margin:0 0 7px;font:600 12px/1.25 Arial,system-ui,sans-serif}
+#quotas-list{list-style:none;margin:0;padding:0;display:grid;
+ grid-template-columns:minmax(0,.96fr) minmax(0,1.055fr) minmax(0,.985fr);gap:5px}
+#quotas-list li{min-width:0;display:grid;align-content:start;gap:2px;padding:3px 4px 3px 5px;
+ border-radius:4px;border-inline-start:2px solid var(--model-mark);overflow-wrap:anywhere}
 .quota-model{font-weight:700}
 .quota-count,.quota-reset{display:block;font-variant-numeric:tabular-nums}
-.quota-reset,#quotas-note,.quota-answer{font-size:10px;color:var(--quota-muted)}
+.quota-count{font-size:17px;font-weight:650;line-height:1.15}
+.quota-reset{font-size:11px;color:var(--quota-muted);white-space:nowrap}
 .quota-reset[data-stale]{color:var(--quota-stale)}
-.quota-answer:not([hidden]){display:block}
-#quotas-note{margin:7px 0 0;padding-top:6px;border-top:1px solid var(--quota-rule)}
 [data-model-tone="0"]{--model-mark:#72897d}
 [data-model-tone="1"]{--model-mark:#71869e}
 [data-model-tone="2"]{--model-mark:#a48a65}
@@ -465,10 +465,13 @@ body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--qu
 @media(max-width:760px){
  #ask-dock{left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right));bottom:calc(10px + var(--safe-bottom));
   grid-template-columns:minmax(0,1fr);gap:8px}
- #quotas-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- #quotas-list li{padding-inline:5px 2px}
+ #ask-themes button{min-height:24px;padding-inline:7px}
 }
-@media(max-width:355px),(max-height:670px) and (max-width:760px),(max-height:540px){#quotas{display:none}}
+@media(max-width:355px){
+ #quotas{padding-inline:7px}
+ #quotas-list{gap:4px}
+ #quotas-list li{padding-inline:3px 1px}
+}
 @media (max-width:640px){
  #settings{top:var(--safe-top)}
  /* La pastille se dessine au-dessus de la plaque, la cible tactile reste entière. */
@@ -489,6 +492,23 @@ body[data-stacked="true"] #ask-themes{margin-top:4px;justify-content:flex-start}
 #ask-themes button{padding:2px 6px;font-size:10px;line-height:1.1;min-height:0}
 }
 @media (max-height:520px){#ask-themes{display:none}}
+/* Téléphone étroit : la scène, le fil et les commandes partagent le défilement natif. */
+@media (width < 420px){
+ html:has(body[data-reading-flow]){height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto}
+ body[data-reading-flow],body[data-reading-flow] #display{height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto}
+ body[data-reading-flow] #display{display:flex;flex-direction:column;padding-bottom:calc(10px + var(--safe-bottom))}
+ body[data-reading-flow] #scene{position:relative;inset:auto;flex:none;height:clamp(360px,54svh,490px);margin-inline:auto}
+ body[data-reading-flow] #settings{position:static;order:-1;align-self:stretch;justify-content:flex-end;flex-wrap:wrap;
+  margin:var(--safe-top) calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left))}
+ body[data-reading-flow] #settings-panel{position:static;flex:0 0 100%;width:auto;max-width:none;max-height:none;overflow:visible}
+ body[data-reading-flow] #display #bubble{position:static;flex:none;width:auto;max-width:none;margin:0 12px 8px;pointer-events:auto}
+ body[data-reading-flow] #bubble:not(.has-thoughts){display:none}
+ body[data-reading-flow] #display #thought-rows{overflow:visible;overscroll-behavior:auto}
+ body[data-reading-flow] #display #bubble :is(.thought-ink,.q-text){display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+ body[data-reading-flow] #ask-dock{position:static;margin:0 calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left))}
+ body[data-reading-flow] #display:has(#settings-panel:not([hidden])) > #ask-dock{visibility:visible}
+ body[data-reading-flow] #ask-themes{display:flex}
+}
 body[data-theme="sombre"] #suggestions button.sug-bien span{color:#63d9ab}
 body[data-theme="sombre"] #suggestions button.sug-mal span{color:#ff9184}
 /* PASSE O — VOCAL */
@@ -604,6 +624,7 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 </fieldset>
 <p class="credit-signature">Réalisé par <a href="https://seinedev.fr" target="_blank" rel="noopener noreferrer">SeineDev</a></p>
 </section></div>
+<div id="bubble" role="status" aria-live="polite" aria-atomic="false"><div id="thought-model" hidden></div></div>
 <div id="ask-dock">
 <div id="ask-block" hidden>
 <div class="ask-heading"><label class="ask-title" id="ask-title" for="ask-input">QUESTIONS</label>
@@ -621,7 +642,7 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <div id="model-field">
 <label id="model-label" for="model-choice">Modèle</label>
 <select id="model-choice" name="modele">
-<option value="auto" selected>Auto · rotation recommandée</option>
+<option value="auto" selected>Auto · rotation</option>
 <option value="qwen">Qwen 3.8</option>
 <option value="oss">GPT-OSS 120B</option>
 <option value="oss20">GPT-OSS 20B</option>
@@ -636,12 +657,11 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <p id="think-clock" role="timer" hidden></p>
 <p id="ask-status" role="status"></p>
 </div>
-<aside id="quotas" aria-labelledby="quotas-title" aria-describedby="quotas-note" hidden>
-<h2 id="quotas-title">Quotas Groq</h2><ul id="quotas-list"></ul>
-<p id="quotas-note">Restants au dernier relevé. Après la fin de la fenêtre, le prochain appel au modèle actualisera ces chiffres.</p>
+<aside id="quotas" aria-labelledby="quotas-title" hidden>
+<h2 id="quotas-title">Requêtes restantes · Groq</h2><ul id="quotas-list" role="list"></ul>
+<span id="quota-stale-description" hidden></span>
 </aside>
 </div>
-<div id="bubble" role="status" aria-live="polite" aria-atomic="false"><div id="thought-model" hidden></div></div>
 </main>
 <div id="error" role="alert"></div>
 <noscript><div class="noscript-error" role="alert"><span lang="fr">Cette scène nécessite JavaScript et WebGL 2.</span><br><span lang="en">This scene requires JavaScript and WebGL 2.</span></div></noscript>
@@ -650,7 +670,6 @@ const VERSION='0.10';
 
 // Les fragments de texte directs gardent les icônes et les contrôles du panneau intacts.
 const interfaceLabels=[
- ['title','Chambre de pensée — thinky.fr','Thought Chamber — thinky.fr'],
  ['#display','Chambre de pensée','Thought Chamber','aria-label'],
  ['#language','Langue','Language','aria-label'],
  ['#settings-toggle,#settings-panel','Options d’affichage','Display settings','aria-label'],
@@ -663,11 +682,8 @@ const interfaceLabels=[
  ['[name="avatar"][value="masque"] + span','Masque de pluie','Rain mask'],
  ['[name="theme"][value="clair"] + span','Clair','Light'],
  ['[name="theme"][value="sombre"] + span','Sombre','Dark'],
- ['#quotas-title','Quotas Groq','Groq quotas'],
- ['#quotas-note','Restants au dernier relevé. Après la fin de la fenêtre, le prochain appel au modèle actualisera ces chiffres.',
-  'Remaining at last check. Once the window ends, the numbers update on the next call to that model.'],
+ ['#quotas-title','Requêtes restantes · Groq','Requests left · Groq'],
  ['#model-label','Modèle','Model'],
- ['#model-choice option[value="auto"]','Auto · rotation recommandée','Auto · recommended rotation'],
  ['#source-options [value="activite"]','Activité','Activity','parent'],
  ['#source-options [value="profond"]','Pensée','Thought','parent'],
  ['#legende-puces legend','Légende des étapes','Thinking stages'],
@@ -699,14 +715,10 @@ const messages={
  sceneCube:['Cubes-robots à visage lumineux dans une chambre blanche.','Robot cubes with glowing faces in a white room.'],
  sceneMask:['Masques de pluie de glyphes en apesanteur dans une chambre blanche.','Masks of falling glyphs floating in a white room.'],
  all:['Tous','All'], modelFree:['gratuit','free'],
- quotaRequests:[(n,single)=>n+(single?' requête':' requêtes'),(n,single)=>n+(single?' request':' requests')],
- quotaTokens:[(n,single)=>n+(single?' jeton':' jetons'),(n,single)=>n+(single?' token':' tokens')],
- quotaReset:[d=>'Fin de fenêtre dans '+d,d=>'Window ends in '+d],
- quotaResetUnknown:['Fin de fenêtre inconnue','Window end unknown'],
- quotaResetElapsed:['Fenêtre passée · dernière mesure','Window elapsed · last measured'],
- quotaAnswer:['Dernière réponse','Last reply'],
- quotaDuration:[(h,m,s)=>[h&&h+' h',m&&m+' min',(s||!h&&!m)?s+' s':''].filter(Boolean).join(' '),
-  (h,m,s)=>[h&&h+' h',m&&m+' min',(s||!h&&!m)?s+' s':''].filter(Boolean).join(' ')],
+ quotaReset:[d=>'reset dans '+d,d=>'resets in '+d],
+ quotaResetUnknown:['reset inconnu','reset unknown'],
+ quotaResetElapsed:['reset écoulé','reset elapsed'],
+ quotaStaleDescription:['Après échéance, les compteurs concernés restent au dernier relevé.','After expiry, the affected counts still show the last reading.'],
  thoughtModel:[n=>'Modèle : '+n,n=>'Model: '+n],
  localDecision:["Qu’est-ce qu’une bonne décision ?",'What makes a good decision?'],
  localLie:['Mentirais-tu pour être aimé ?','Would you lie to be loved?'],
@@ -900,11 +912,13 @@ if(MINI){const suivre=()=>{placerBulle();requestAnimationFrame(suivre)};requestA
 const tabletLayout={get matches(){return document.body.dataset.layout==='echo'}};
 const display=document.getElementById('display'),settings=document.getElementById('settings'),settingsPanel=document.getElementById('settings-panel'),settingsToggle=document.getElementById('settings-toggle');
 const askDock=document.getElementById('ask-dock');
+const readingFlow=matchMedia('(width < 420px)');
 function storedOption(key,fallback){try{return localStorage.getItem(key)??fallback}catch(_){return fallback}}
 function saveOption(key,value){try{localStorage.setItem(key,value)}catch(_){/* Storage may be disabled. */}}
 function scaleDisplay(){
  const layout=document.body.dataset.layout;
  document.body.dataset.stacked=String(layout==='mobile'||layout==='wide'&&(innerWidth<=800||innerHeight>innerWidth));
+ document.body.toggleAttribute('data-reading-flow',readingFlow.matches&&layout!=='echo'&&!MINI&&!MULTI);
  const css=getComputedStyle(document.documentElement),safe=name=>parseFloat(css.getPropertyValue('--safe-'+name))||0;
  display.style.setProperty('--display-scale',Math.min(1,(innerWidth-safe('left')-safe('right'))/960,(innerHeight-safe('top')-safe('bottom'))/480));
 }
@@ -1021,6 +1035,17 @@ function setLabel(element,text){
  if(element.textContent!==text)element.textContent=text;
 }
 function fitTabletThoughts(){
+ if(document.body.hasAttribute('data-reading-flow')){
+  if(fittedRowWidth!==0){
+   fittedRowWidth=0;
+   thoughtBubble.removeAttribute('data-covered');
+   thoughtRows.style.removeProperty('max-height');
+   thoughtRows.classList.remove('defile');
+   thoughtRows.tabIndex=-1;
+   for(const row of thoughtRows.children)fitThoughtLine(row);
+  }
+  return;
+ }
  const stacked=document.body.dataset.stacked==='true';
  const w=display.clientWidth,h=display.clientHeight,margin=stacked?16:24;
  const scene=document.getElementById('scene'),view=display.getBoundingClientRect(),scale=view.height/h;
@@ -1029,8 +1054,9 @@ function fitTabletThoughts(){
  const avatar=window.sceneRobot?.infos.robotBounds;
  if(!avatar||avatar.right<=avatar.left)return;
  const center=scene.offsetLeft+(avatar.left+avatar.right)/2;
- const top=compact?8:margin;
- const right=w-margin;
+ const top=Math.max(compact?8:margin,stacked?settings.offsetTop+settings.offsetHeight+6:0);
+ const historique=stacked?null:document.getElementById('historique');
+ const right=historique?.offsetWidth?Math.min(w-margin,historique.offsetLeft-8):w-margin;
  // Ancre stable : la lévitation fait varier robotBounds.top de ±6 px, ce qui changeait la
  // hauteur disponible à chaque image et rognait des lignes. Zone morte de 24 px.
  const brut=scene.offsetTop+avatar.top-26/scale;
@@ -1073,6 +1099,7 @@ function fitTabletThoughts(){
 window.positionThoughtBubble=fitTabletThoughts;
 const readingObserver=new ResizeObserver(fitTabletThoughts);
 readingObserver.observe(settingsPanel);readingObserver.observe(askDock);readingObserver.observe(document.getElementById('ask-block'));
+readingObserver.observe(thoughtFollow);
 document.fonts.ready.then(()=>{fittedRowWidth=-1;fitTabletThoughts()});
 
 let fittedRowWidth=-1,writing=null,lastStroke=-Infinity,ancreBulle=0;
@@ -1081,7 +1108,7 @@ function fitThoughtLine(row){
  const full=row.dataset.text,width=ink.parentElement.clientWidth*2;
  measure.textContent=full;
  let text=full;
- if(measure.offsetWidth>width){
+ if(!document.body.hasAttribute('data-reading-flow')&&measure.offsetWidth>width){
   const words=full.split(/ +/u);
   let low=0,high=words.length-1;
   while(low<high){
@@ -1319,8 +1346,9 @@ function refreshActive(){
  const data=displayedBox(box);
  liveSnapshot=data||null;sourceMode=data?'live':'waiting';
  paintThoughtModel();
- etatHermes(data);
+ // Intégrer la hauteur du bouton de relance avant de placer les nouvelles lignes.
  updateFollow();
+ etatHermes(data);
 }
 function showAskState(){
  const q=questionState(activeId);
@@ -1355,7 +1383,7 @@ function selectBox(id,persist=true){
 async function readFeed(file,signal,id){
  const params=new URLSearchParams({t:Date.now(),langue});
  if(id)params.set('box_id',id);
- const url=new URL('../'+file,location.href);
+ const url=new URL(/^https?:/.test(file)?file:'../'+file,location.href);
  url.search=params.toString();
  const response=await fetch(url,{cache:'no-store',signal});
  if(!response.ok)throw new Error(String(response.status));
@@ -1433,10 +1461,11 @@ const thinkClock=document.getElementById('think-clock');
 const localQuestions=()=>[t('localDecision'),t('localLie')];
 let suggestionRequest=0,suggestionError=null;
 const quotaPanel=document.getElementById('quotas'),quotaList=document.getElementById('quotas-list');
+const quotaStaleDescription=document.getElementById('quota-stale-description');
 const thoughtModel=document.getElementById('thought-model');
 const freeModels={qwen:'Qwen 3.8',oss:'GPT-OSS 120B',oss20:'GPT-OSS 20B'};
 const quotaFormat={fr:new Intl.NumberFormat('fr-FR'),en:new Intl.NumberFormat('en-GB')};
-let quotaRows=[],quotaFetch=null,lastAnswerModel=null;
+let quotaRows=[],quotaFetch=null;
 const modelKeys=model=>[model?.cle,model?.id,model?.modele,model?.court,model?.label].filter(v=>typeof v==='string'&&v);
 function sameQuotaModel(a,b){
  const keys=modelKeys(b);
@@ -1469,38 +1498,42 @@ function paintThoughtModel(){
  }
 }
 function quotaNumber(n){return Number.isFinite(n)?quotaFormat[langue].format(n):'—'}
+function quotaDuration(seconds){
+ // Une seule unité pour rester lisible dans chaque colonne, même à 320 px.
+ if(seconds>=3600)return Math.floor(seconds/3600)+'h';
+ if(seconds>=60)return Math.floor(seconds/60)+'m';
+ return seconds+'s';
+}
 function paintQuotaResets(){
+ let hasStale=false;
  for(const row of quotaRows){
   const reset=row.model.requetes?.reset_s;
   const s=Number.isFinite(reset)?Math.max(0,Math.ceil(reset-(performance.now()-row.at)/1000)):null;
   row.reset.toggleAttribute('data-stale',s===0);
-  if(s===null){setLabel(row.reset,t('quotaResetUnknown'));continue;}
-  const duration=t('quotaDuration',Math.floor(s/3600),Math.floor(s/60)%60,s%60);
-  setLabel(row.reset,s?t('quotaReset',duration):t('quotaResetElapsed'));
+  hasStale ||= s===0;
+  setLabel(row.reset,s===null?t('quotaResetUnknown'):s===0?t('quotaResetElapsed'):t('quotaReset',quotaDuration(s)));
  }
+ setLabel(quotaStaleDescription,t('quotaStaleDescription'));
+ if(hasStale){
+  if(!quotaPanel.hasAttribute('aria-describedby'))quotaPanel.setAttribute('aria-describedby',quotaStaleDescription.id);
+ }else quotaPanel.removeAttribute('aria-describedby');
 }
 function paintQuotas(){
  for(const row of quotaRows){
-  const {model,el,name,count,tokens,answer}=row,req=model.requetes;
-  const last=sameQuotaModel(model,lastAnswerModel);
-  if(last)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
-  setLabel(answer,t('quotaAnswer'));answer.hidden=!last;
+  const {model,el,name,count}=row;
   el.dataset.modelTone=modelTone(model);
   setLabel(name,freeModels[model.cle]||shortModel(model));
-  const requests=Number.isFinite(req?.limite)?quotaNumber(req?.restant)+' / '+quotaNumber(req.limite):quotaNumber(req?.restant);
-  setLabel(count,t('quotaRequests',requests,req?.limite===1||req?.limite==null&&req?.restant===1));
-  setLabel(tokens,t('quotaTokens',quotaNumber(model.jetons?.restant),model.jetons?.restant===1));
+  setLabel(count,quotaNumber(model.requetes?.restant));
  }
  quotaPanel.hidden=quotaRows.length===0;
  paintQuotaResets();paintThoughtModel();
 }
 function quotaRow(model,tone,at){
  const el=document.createElement('li');el.dataset.model=model.cle;
- const fields=['quota-model','quota-count','quota-tokens','quota-reset','quota-answer'].map(className=>{
+ const [name,count,reset]=['quota-model','quota-count','quota-reset'].map(className=>{
   const node=document.createElement('span');node.className=className;el.append(node);return node;
  });
- const [name,count,tokens,reset,answer]=fields;
- return {model,tone,at,el,name,count,reset,tokens,answer};
+ return {model,tone,at,el,name,count,reset};
 }
 async function loadQuotas(){
  const request={};quotaFetch=request;
@@ -1521,9 +1554,11 @@ async function loadQuotas(){
 }
 function noteReplyModel(q,reply){
  q.replyIdentity=replyModel(reply);
- lastAnswerModel=q.replyIdentity;
- const row=quotaRows.find(r=>sameQuotaModel(r.model,lastAnswerModel));
- if(row&&reply.quota){row.model={...row.model,...reply.quota};row.at=performance.now();}
+ const row=quotaRows.find(r=>sameQuotaModel(r.model,q.replyIdentity));
+ if(row&&reply.quota){
+  row.model={...row.model,...reply.quota};
+  if(reply.quota.requetes)row.at=performance.now();
+ }
  paintQuotas();
 }
 function reserveAskSpace(){
@@ -1644,6 +1679,9 @@ async function poserQuestion(proposal,origine){
  q.history.length=0;q.revealed=0;q.reply=null;q.history.push(q.asked);
  if(activeId===id){thoughtRows.replaceChildren();thoughtQuestion.textContent='';}
  q.status='';showAskState();refreshActive();
+ if(document.body.hasAttribute('data-reading-flow')&&askBlock.parentNode===askDock){
+  thoughtBubble.scrollIntoView({block:'start'});
+ }
  try{
   q.solHumeur=humeurPensee;
   const d=await apiJson('/api/pensee/question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,langue,modele,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
