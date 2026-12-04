@@ -25,20 +25,11 @@ s, n1 = re.subn(r"const JETON_CARTE='[^']*';", "const JETON_CARTE='';", s)
 n2 = s.count("'/api/pensee/")
 s = s.replace("'/api/pensee/", "'/api/public/pensee/")
 
-# les trois modèles gratuits sont réels côté relais : le sélecteur les annonce tels quels
-SELECT = ('<select id="model-choice"><option value="qwen">Qwen 3.8 27B · gratuit</option>'
-          '<option value="oss">GPT-OSS 120B · gratuit</option>'
-          '<option value="oss20">GPT-OSS 20B · gratuit</option>'
-          '<option value="nemotron">Nemotron 3 Ultra · NVIDIA</option>'
-          '<option value="command">Command A · Cohere</option>'
-          '<option value="glm">GLM 5.3 · AxForge</option></select>')
-RELABEL = SELECT
-s, n3 = re.subn(re.escape(SELECT), RELABEL, s)
-
 assert n1 == 1, f'jeton : {n1} remplacement'
 # 3 routes historiques + le vocal (passe O) = 4 ; on reste tolérant si une route s'ajoute.
 assert n2 >= 3, f'routes : {n2} remplacements'
-assert n3 == 1, f'sélecteur de modèle : {n3} remplacement'
+assert 'id="model-choice"' not in s, 'la rotation des modèles est gérée par le relais'
+assert "'/api/public/pensee/quotas'" in s, 'la route des quotas doit être publique'
 assert '/carte/' not in s, 'la copie publique ne doit pointer vers aucun chemin privé'
 assert 'async function pollThought(){' in s, 'le flux doit rester lu (le relais en fabrique un neutre)'
 

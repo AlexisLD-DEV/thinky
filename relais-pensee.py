@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Relais public de la pensée — gratuit, sans jeton dans la page.
 
-Sert la copie publique de la page et trois routes d'API :
-  GET  /api/public/pensee/modeles        catalogue (un seul modèle gratuit)
+Sert la copie publique de la page et les routes d'API, dont :
+  GET  /api/public/pensee/modeles        catalogue des modèles
+  GET  /api/public/pensee/quotas         dernier quota connu par modèle Groq
   GET  /api/public/pensee/suggestions    deux questions proposées
   POST /api/public/pensee/question       une pensée en 5-6 lignes, via Groq
 
@@ -14,6 +15,7 @@ Lancement : python3 relais-pensee.py [port]   (défaut 8901)
 """
 import base64
 import json
+import math
 import os
 import random
 import re
@@ -76,15 +78,23 @@ MODELE = MODELES[DEFAUT]['id']
 # Rotation entre modèles Groq à gros quota quand la page n'impose rien : répartir la
 # charge évite d'épuiser le quota journalier d'un seul modèle en une soirée.
 ROTATION = ('qwen', 'oss', 'oss20')
+_GROQ_CLES = {MODELES[cle]['id']: cle for cle in ROTATION}
 _tour = 0
 
 
 def prochain_modele():
     global _tour
     with _verrou:
-        choix = ROTATION[_tour % len(ROTATION)]
+        secours = ROTATION[_tour % len(ROTATION)]
+        maintenant = time.monotonic()
+        for _ in ROTATION:
+            choix = ROTATION[_tour % len(ROTATION)]
+            _tour += 1
+            if modele_disponible(_quotas_groq.get(choix, {}), maintenant):
+                return choix
+        # Aucun disponible : avancer d'un cran comme dans la rotation normale.
         _tour += 1
-    return choix
+        return secours
 PAR_MINUTE, PAR_HEURE, PAR_JOUR = 15, 150, 600
 
 try:
@@ -126,6 +136,7 @@ MARQUEURS = {'·': 'note', '~': 'hypothese', '✓': 'constat', '→': 'decision'
 
 _appels = defaultdict(deque)
 _reponses = {}
+_quotas_groq = {}
 _verrou = threading.Lock()
 DUREE_MEMOIRE = 600  # secondes : une réponse reste affichée 10 min pour son auteur
 
@@ -161,19 +172,137 @@ def quota(ip):
     return True, ''
 
 
-def groq(messages, max_tokens=400, temperature=0.7, modele=None):
+_UNITES_RESET = {'h': 3600, 'm': 60, 's': 1, 'ms': 0.001}
+_NOMBRE_RESET = r'[0-9]+(?:\.[0-9]+)?'
+_SEGMENT_RESET = re.compile(rf'({_NOMBRE_RESET})(ms|h|m|s)')
+_DIMENSIONS_QUOTA = (('requetes', 'requests'), ('jetons', 'tokens'))
+
+
+def secondes_reset(valeur):
+    """Durée Groq (p. ex. 1m26.4s, 127ms) ; un nombre nu est en secondes."""
+    valeur = (valeur or '').strip()
+    if re.fullmatch(_NOMBRE_RESET, valeur):
+        total = float(valeur)
+    else:
+        segments = list(_SEGMENT_RESET.finditer(valeur))
+        if not segments or ''.join(m[0] for m in segments) != valeur:
+            return None
+        total = sum(float(m[1]) * _UNITES_RESET[m[2]] for m in segments)
+    return total if math.isfinite(total) else None
+
+
+def entier_quota(valeur):
+    try:
+        n = int(valeur)
+    except (TypeError, ValueError):
+        return None
+    return n if n >= 0 else None
+
+
+def memoriser_quota_groq(cle, entetes, recu, total_jetons):
+    quotas = {}
+    if entetes is not None:
+        for dimension, suffixe in _DIMENSIONS_QUOTA:
+            limite = entier_quota(entetes.get('x-ratelimit-limit-' + suffixe))
+            restant = entier_quota(entetes.get('x-ratelimit-remaining-' + suffixe))
+            reset = secondes_reset(entetes.get('x-ratelimit-reset-' + suffixe))
+            if limite is not None or restant is not None or reset is not None:
+                quotas[dimension] = (limite, restant, recu + reset if reset is not None else None, recu)
+    with _verrou:
+        epoch = time.time()
+        jour = datetime.fromtimestamp(epoch).date()
+        etat = _quotas_groq.setdefault(cle, {})
+        if etat.get('jour') != jour:
+            etat.update(jour=jour, appels_jour=0, jetons_jour=0)
+        etat['appels_jour'] += 1
+        etat['jetons_jour'] += total_jetons
+        etat['dernier_appel'] = epoch
+        for dimension, mesure in quotas.items():
+            if dimension not in etat or recu >= etat[dimension][3]:
+                etat[dimension] = mesure
+
+
+def modele_disponible(etat, maintenant):
+    for dimension, _ in _DIMENSIONS_QUOTA:
+        mesure = etat.get(dimension)
+        if mesure is not None and mesure[1] == 0 and mesure[2] is not None and mesure[2] > maintenant:
+            return False
+    return True
+
+
+def quota_modele(cle, maintenant, jour):
+    """Construit un instantané public ; à appeler sous _verrou."""
+    etat = _quotas_groq.get(cle, {})
+    info = MODELES[cle]
+    resultat = {'cle': cle, 'label': info['label'], 'court': info['court'],
+                'id': info['id'], 'fournisseur': info['fournisseur']}
+    for dimension, _ in _DIMENSIONS_QUOTA:
+        mesure = etat.get(dimension)
+        if mesure is None:
+            resultat[dimension] = None
+        else:
+            limite, restant, echeance, _ = mesure
+            resultat[dimension] = {'limite': limite, 'restant': restant,
+                                   'reset_s': max(0.0, echeance - maintenant) if echeance is not None else None}
+    meme_jour = etat.get('jour') == jour
+    return dict(resultat, appels_jour=etat['appels_jour'] if meme_jour else 0,
+                jetons_jour=etat['jetons_jour'] if meme_jour else 0,
+                dernier_appel=etat.get('dernier_appel'), dispo=modele_disponible(etat, maintenant))
+
+
+def quotas_publics():
+    with _verrou:
+        epoch = time.time()
+        maintenant = time.monotonic()
+        jour = datetime.fromtimestamp(epoch).date()
+        return {'ok': True, 'genere': epoch, 'rotation': list(ROTATION),
+                'modeles': [quota_modele(cle, maintenant, jour) for cle in ROTATION]}
+
+
+def amorcer_quotas():
+    """Un appel minimal par modèle Groq : les trois quotas sont connus dès l'ouverture,
+    au lieu d'afficher « — » pour les modèles pas encore sollicités."""
+    for cle in ROTATION:
+        info = MODELES.get(cle)
+        if not info or info['fournisseur'] != 'groq':
+            continue
+        try:
+            groq([{'role': 'user', 'content': 'ok'}], max_tokens=1, temperature=0,
+                 modele=info['id'], amorcage=True)
+        except Exception:
+            pass
+
+
+def groq(messages, max_tokens=400, temperature=0.7, modele=None, amorcage=False):
     mid = modele or MODELE
     charge = {'model': mid, 'messages': messages, 'temperature': temperature, 'max_tokens': max_tokens}
-    if mid.startswith('openai/gpt-oss'):
+    if mid.startswith('openai/gpt-oss') and not amorcage:
         # Ces modèles brûlent la sortie en jetons de raisonnement : on la bride et on élargit la marge.
+        # (L'amorçage des quotas reste volontairement minimal : quelques dizaines de jetons.)
         charge['reasoning_effort'] = 'low'
         charge['max_tokens'] = max(max_tokens, 900)
     corps = json.dumps(charge).encode('utf-8')
     req = urllib.request.Request(GROQ, data=corps, headers={
         'Authorization': 'Bearer ' + CLE, 'Content-Type': 'application/json',
         'User-Agent': 'relais-pensee/1.0'})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)['choices'][0]['message']['content']
+    cle = _GROQ_CLES.get(mid)
+    entetes, recu, total_jetons = None, None, 0
+    try:
+        with urllib.request.urlopen(req, timeout=30) as rep:
+            entetes, recu = rep.headers, time.monotonic()
+            donnees = json.load(rep)
+            usage = donnees.get('usage')
+            if isinstance(usage, dict):
+                total = usage.get('total_tokens')
+                if type(total) is int and total >= 0:
+                    total_jetons = total
+            return donnees['choices'][0]['message']['content']
+    except urllib.error.HTTPError as erreur:
+        entetes, recu = erreur.headers, time.monotonic()
+        raise
+    finally:
+        if cle is not None:
+            memoriser_quota_groq(cle, entetes, recu, total_jetons)
 
 
 NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
@@ -1124,6 +1253,8 @@ class Relais(BaseHTTPRequestHandler):
             except Exception:
                 resultat = {'ok': True, 'total': 0, 'questions': []}
             return self.envoyer(200, resultat)
+        if chemin == '/api/public/pensee/quotas':
+            return self.envoyer(200, quotas_publics())
         if chemin == '/api/public/pensee/modeles':
             return self.envoyer(200, {'ok': True, 'defaut': DEFAUT, 'modeles': [
                 {'id': k, 'label': v['label'], 'court': v['court']} for k, v in MODELES.items()]})
@@ -1238,8 +1369,10 @@ class Relais(BaseHTTPRequestHandler):
                                       + ' ne répond pas pour le moment. Essaie un autre modèle.'})
         duree = round(time.time() - debut, 2)
         _reponses[self.ip(), langue] = {'t': time.time(), 'question': question, 'phrases': listes}
+        with _verrou:
+            quota_reponse = quota_modele(cle_modele, time.monotonic(), datetime.now().date())
         return self.envoyer(200, {'ok': True, 'modele': cle_modele, 'question': question,
-                                  'duree': duree, 'phrases': listes})
+                                  'duree': duree, 'phrases': listes, 'quota': quota_reponse})
 
 
 if __name__ == '__main__':
@@ -1250,5 +1383,7 @@ if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8901
     if not CLE:
         sys.exit('clé Groq absente')
+    # Les quotas des trois modèles sont mesurés en tâche de fond : l'écoute HTTP démarre sans attendre.
+    threading.Thread(target=amorcer_quotas, daemon=True).start()
     print(f'relais sur http://127.0.0.1:{port}  (modèle {MODELE}, quota {PAR_MINUTE}/min {PAR_HEURE}/h)')
     ThreadingHTTPServer(('127.0.0.1', port), Relais).serve_forever()
