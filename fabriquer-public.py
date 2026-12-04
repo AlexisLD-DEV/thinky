@@ -28,7 +28,8 @@ s = s.replace("'/api/pensee/", "'/api/public/pensee/")
 assert n1 == 1, f'jeton : {n1} remplacement'
 # 3 routes historiques + le vocal (passe O) = 4 ; on reste tolérant si une route s'ajoute.
 assert n2 >= 3, f'routes : {n2} remplacements'
-assert 'id="model-choice"' not in s, 'la rotation des modèles est gérée par le relais'
+assert 'id="model-choice"' in s, 'le menu des modèles doit rester disponible'
+assert '/api/pensee/' not in s, 'aucune route API privée ne doit rester dans la copie publique'
 assert "'/api/public/pensee/quotas'" in s, 'la route des quotas doit être publique'
 assert '/carte/' not in s, 'la copie publique ne doit pointer vers aucun chemin privé'
 assert 'async function pollThought(){' in s, 'le flux doit rester lu (le relais en fabrique un neutre)'

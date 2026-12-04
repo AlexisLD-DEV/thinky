@@ -205,7 +205,7 @@ input[type="radio"],input[type="checkbox"]{accent-color:#525762;margin:0;width:1
 body.failed #error{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-#display:has(#settings-panel:not([hidden])) > #ask-block{visibility:hidden}
+#display:has(#settings-panel:not([hidden])) > #ask-dock{visibility:hidden}
 #bubble{--paper:#fbfaf6;--rim:#62677840;padding:14px 16px;gap:7px;border-radius:14px;text-transform:none;color:#363941;letter-spacing:normal}
 /* ---- Texte flottant : la pensée n'est plus une carte, elle flotte dans l'air. ---- */
 #bubble::before,#bubble::after{display:none!important}
@@ -426,29 +426,49 @@ body[data-theme="sombre"]{--panel-paper:rgba(16,18,25,.18);--panel-ink:#fffaf1;-
  background:var(--language-paper,#fbfaf6f0);border-color:color-mix(in srgb,var(--vote) 55%,transparent)}
 #language button[aria-pressed="true"]{background:var(--language-active,#dfe4ea)}
 body[data-theme="sombre"] #settings{--language-paper:#101219f2;--language-active:#333b4a}
-/* Lecture seule, dans le même mobilier que l’historique. */
-#quotas{position:absolute;z-index:3;top:calc(76px + var(--safe-top));right:calc(16px + var(--safe-right));
- --language-paper:#101219f2;width:184px;padding:9px 10px;border:1px solid #dfe4ea38;border-radius:12px;
- background:color-mix(in srgb,var(--language-paper) 84%,transparent);color:#f5f1e7;
- text-align:right;font:400 11px/1.2 var(--font-pensee);transition:background-color .3s ease;cursor:default}
-#quotas:hover{background-color:var(--language-paper)}
+/* Les quotas suivent le formulaire dans une grille, sans recouvrir la scène ou l’historique. */
+#ask-dock{position:absolute;z-index:4;bottom:calc(26px + var(--safe-bottom));
+ left:max(calc(16px + var(--safe-left)),calc(50% - 310px));right:calc(16px + var(--safe-right));
+ display:grid;grid-template-columns:minmax(0,620px) minmax(234px,264px);gap:14px;align-items:end;pointer-events:none}
+#ask-dock:not(:has(>#ask-block:not([hidden]))){display:none}
+#ask-dock>#ask-block{position:static;transform:none;width:auto;min-width:0;pointer-events:auto}
+body[data-layout="echo"] #ask-dock{bottom:8px}
+#model-field{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+#model-label{flex:none;color:var(--panel-ink);font:500 11px/1.3 var(--font-pensee)}
+#model-choice{min-width:0;max-width:100%;min-height:44px;padding:6px 9px;border:1px solid #737f8c;
+ border-radius:8px;background:#e8edf0;color:#253342;font:500 12px/1.25 var(--font-pensee);cursor:pointer}
+#model-choice:focus-visible{outline:2px solid #647b96}
+body[data-theme="sombre"] #model-choice{color-scheme:dark;background:#242d38;color:#ecf0f3;border-color:#637186}
+body[data-theme="sombre"] #model-choice:focus-visible{outline-color:#aabed2}
+#quotas{--quota-ink:#283540;--quota-muted:#4a5865;--quota-stale:#725331;--quota-rule:#cad2d7;
+ min-width:0;padding:11px 12px;border:1px solid #bdc9d2;border-radius:14px;background:#edf0f2;color:var(--quota-ink);
+ box-shadow:0 4px 16px #27344518;font:400 11px/1.3 var(--font-pensee);pointer-events:auto}
+body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--quota-stale:#ddbf95;--quota-rule:#465160;
+ background:#202832;border-color:#495663}
 #quotas[hidden],#thought-model[hidden]{display:none}
-#display:has(#settings-panel:not([hidden])) > #quotas{visibility:hidden}
-#quotas-title{margin:0 0 7px;font:inherit;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-#quotas-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-#quotas-list li{position:relative;padding-inline-end:6px;border-inline-end:1px solid transparent}
-#quotas-list li[aria-current="true"]{border-inline-end-color:var(--model-mark,currentColor)}
-#quotas-list li[aria-current="true"] .quota-model{font-weight:700}
-.quota-model{display:block;letter-spacing:.04em;text-transform:uppercase}
-.quota-tokens,.quota-reset{display:block;font-size:10px;color:#d4d7dd}
-.quota-count,.quota-tokens,.quota-reset{font-variant-numeric:tabular-nums}
-[data-model-tone="0"]{--model-mark:#65af98}
-[data-model-tone="1"]{--model-mark:#7199ca}
-[data-model-tone="2"]{--model-mark:#b498ce}
+#quotas-title{margin:0 0 6px;font:700 12px/1.2 var(--font-pensee);letter-spacing:.04em}
+#quotas-list{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#quotas-list li{min-width:0;display:grid;gap:2px;padding:4px 7px;border-radius:5px;border-inline-start:2px solid var(--model-mark)}
+#quotas-list li[aria-current="true"]{background:color-mix(in srgb,var(--model-mark) 17%,transparent)}
+.quota-model{font-weight:700}
+.quota-count,.quota-reset{display:block;font-variant-numeric:tabular-nums}
+.quota-reset,#quotas-note,.quota-answer{font-size:10px;color:var(--quota-muted)}
+.quota-reset[data-stale]{color:var(--quota-stale)}
+.quota-answer:not([hidden]){display:block}
+#quotas-note{margin:7px 0 0;padding-top:6px;border-top:1px solid var(--quota-rule)}
+[data-model-tone="0"]{--model-mark:#72897d}
+[data-model-tone="1"]{--model-mark:#71869e}
+[data-model-tone="2"]{--model-mark:#a48a65}
 #thought-model{flex:none;display:flex;align-items:center;gap:6px;padding:3px 12px 4px;
  font:400 10px/1.2 var(--font-pensee);letter-spacing:.04em;text-transform:uppercase;color:var(--panel-ink)}
 #thought-model::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--model-mark,currentColor)}
-@media (max-width:1000px),(max-height:560px){#quotas{display:none}}
+@media(max-width:760px){
+ #ask-dock{left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right));bottom:calc(10px + var(--safe-bottom));
+  grid-template-columns:minmax(0,1fr);gap:8px}
+ #quotas-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #quotas-list li{padding-inline:5px 2px}
+}
+@media(max-width:355px),(max-height:670px) and (max-width:760px),(max-height:540px){#quotas{display:none}}
 @media (max-width:640px){
  #settings{top:var(--safe-top)}
  /* La pastille se dessine au-dessus de la plaque, la cible tactile reste entière. */
@@ -502,7 +522,7 @@ body[data-mini="1"]{background:#0b0a10}
 body[data-mini="1"] #bubble,
 body[data-mini="1"] #box-labels,
 body[data-mini="1"] #settings,
-body[data-mini="1"] #quotas,
+body[data-mini="1"] #ask-dock,
 body[data-mini="1"] #ask-block,
 body[data-mini="1"] #think-clock,
 body[data-mini="1"] #follow-note,
@@ -584,9 +604,7 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 </fieldset>
 <p class="credit-signature">Réalisé par <a href="https://seinedev.fr" target="_blank" rel="noopener noreferrer">SeineDev</a></p>
 </section></div>
-<aside id="quotas" aria-labelledby="quotas-title" hidden>
-<h2 id="quotas-title">Quotas Groq</h2><ul id="quotas-list"></ul>
-</aside>
+<div id="ask-dock">
 <div id="ask-block" hidden>
 <div class="ask-heading"><label class="ask-title" id="ask-title" for="ask-input">QUESTIONS</label>
 <button id="suggest-retry" type="button" aria-label="Recharger les questions" title="Recharger les questions">↻</button>
@@ -600,6 +618,15 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <span class="ask-voice-listening" aria-hidden="true">J’écoute…</span>
 </button>
 <button id="ask-send" type="button" aria-label="Poser la question" title="Poser la question">↑</button></div>
+<div id="model-field">
+<label id="model-label" for="model-choice">Modèle</label>
+<select id="model-choice" name="modele">
+<option value="auto" selected>Auto · rotation recommandée</option>
+<option value="qwen">Qwen 3.8</option>
+<option value="oss">GPT-OSS 120B</option>
+<option value="oss20">GPT-OSS 20B</option>
+</select>
+</div>
 <div id="ask-themes" role="group" aria-label="Thème des questions"></div>
 <div id="ask-humeur" role="group" aria-label="Humeur de l'agent">
 <button type="button" data-humeur="neutre" aria-pressed="true"><b>·</b>Neutre</button>
@@ -608,6 +635,11 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 </div>
 <p id="think-clock" role="timer" hidden></p>
 <p id="ask-status" role="status"></p>
+</div>
+<aside id="quotas" aria-labelledby="quotas-title" aria-describedby="quotas-note" hidden>
+<h2 id="quotas-title">Quotas Groq</h2><ul id="quotas-list"></ul>
+<p id="quotas-note">Restants au dernier relevé. Après la fin de la fenêtre, le prochain appel au modèle actualisera ces chiffres.</p>
+</aside>
 </div>
 <div id="bubble" role="status" aria-live="polite" aria-atomic="false"><div id="thought-model" hidden></div></div>
 </main>
@@ -632,6 +664,10 @@ const interfaceLabels=[
  ['[name="theme"][value="clair"] + span','Clair','Light'],
  ['[name="theme"][value="sombre"] + span','Sombre','Dark'],
  ['#quotas-title','Quotas Groq','Groq quotas'],
+ ['#quotas-note','Restants au dernier relevé. Après la fin de la fenêtre, le prochain appel au modèle actualisera ces chiffres.',
+  'Remaining at last check. Once the window ends, the numbers update on the next call to that model.'],
+ ['#model-label','Modèle','Model'],
+ ['#model-choice option[value="auto"]','Auto · rotation recommandée','Auto · recommended rotation'],
  ['#source-options [value="activite"]','Activité','Activity','parent'],
  ['#source-options [value="profond"]','Pensée','Thought','parent'],
  ['#legende-puces legend','Légende des étapes','Thinking stages'],
@@ -663,10 +699,12 @@ const messages={
  sceneCube:['Cubes-robots à visage lumineux dans une chambre blanche.','Robot cubes with glowing faces in a white room.'],
  sceneMask:['Masques de pluie de glyphes en apesanteur dans une chambre blanche.','Masks of falling glyphs floating in a white room.'],
  all:['Tous','All'], modelFree:['gratuit','free'],
- quotaRequests:[n=>n+' requêtes',(n,single)=>n+(single?' request':' requests')],
- quotaTokens:[(n,single)=>n+(single?' jeton restant':' jetons restants'),(n,single)=>n+(single?' token left':' tokens left')],
- quotaReset:[d=>'reset dans '+d,d=>'resets in '+d],
- quotaResetUnknown:['reset inconnu','reset unknown'], quotaResetElapsed:['délai de reset écoulé','reset time elapsed'],
+ quotaRequests:[(n,single)=>n+(single?' requête':' requêtes'),(n,single)=>n+(single?' request':' requests')],
+ quotaTokens:[(n,single)=>n+(single?' jeton':' jetons'),(n,single)=>n+(single?' token':' tokens')],
+ quotaReset:[d=>'Fin de fenêtre dans '+d,d=>'Window ends in '+d],
+ quotaResetUnknown:['Fin de fenêtre inconnue','Window end unknown'],
+ quotaResetElapsed:['Fenêtre passée · dernière mesure','Window elapsed · last measured'],
+ quotaAnswer:['Dernière réponse','Last reply'],
  quotaDuration:[(h,m,s)=>[h&&h+' h',m&&m+' min',(s||!h&&!m)?s+' s':''].filter(Boolean).join(' '),
   (h,m,s)=>[h&&h+' h',m&&m+' min',(s||!h&&!m)?s+' s':''].filter(Boolean).join(' ')],
  thoughtModel:[n=>'Modèle : '+n,n=>'Model: '+n],
@@ -861,6 +899,7 @@ function placerBulle(){
 if(MINI){const suivre=()=>{placerBulle();requestAnimationFrame(suivre)};requestAnimationFrame(suivre)}
 const tabletLayout={get matches(){return document.body.dataset.layout==='echo'}};
 const display=document.getElementById('display'),settings=document.getElementById('settings'),settingsPanel=document.getElementById('settings-panel'),settingsToggle=document.getElementById('settings-toggle');
+const askDock=document.getElementById('ask-dock');
 function storedOption(key,fallback){try{return localStorage.getItem(key)??fallback}catch(_){return fallback}}
 function saveOption(key,value){try{localStorage.setItem(key,value)}catch(_){/* Storage may be disabled. */}}
 function scaleDisplay(){
@@ -896,15 +935,11 @@ if(grainChoice){
  grainChoice.addEventListener('change',event=>{window.robotGrain=event.target.checked;saveOption('robot-grain',window.robotGrain?'on':'off')});
 }
 const modelChoice=document.getElementById('model-choice');
-if(modelChoice){
- modelChoice.value=storedOption('modele','qwen');
- if(modelChoice.selectedIndex<0)modelChoice.value='deepseek';
- modelChoice.addEventListener('change',()=>{
-  saveOption('modele',modelChoice.value);
-  fitTabletThoughts();
- });
-}
-const modeleChoisi=()=>(modelChoice&&modelChoice.value)||'';
+const modeleStorageKey='thinky-model-selection';
+modelChoice.value=storedOption(modeleStorageKey,'auto');
+if(modelChoice.selectedIndex<0)modelChoice.value='auto';
+modelChoice.addEventListener('change',()=>saveOption(modeleStorageKey,modelChoice.value));
+const modeleChoisi=()=>['qwen','oss','oss20'].includes(modelChoice.value)?modelChoice.value:undefined;
 let avatarMode=storedOption('avatar','cube');
 if(!['points','cube','masque'].includes(avatarMode))avatarMode='cube';
 // La pluie de glyphes verts n'est plus une option : c'est la matière même du masque.
@@ -1000,7 +1035,8 @@ function fitTabletThoughts(){
  // hauteur disponible à chaque image et rognait des lignes. Zone morte de 24 px.
  const brut=scene.offsetTop+avatar.top-26/scale;
  if(!ancreBulle||Math.abs(brut-ancreBulle)>24)ancreBulle=brut;
- const bottom=ancreBulle;
+ // Sur mobile, une carte empilée réduit la place du fil (réponses longues, locale, décompte).
+ const bottom=stacked&&askDock.offsetHeight?Math.min(ancreBulle,askDock.offsetTop-8/scale):ancreBulle;
  const budget=Math.floor(bottom-top);
  const availableWidth=Math.max(1,Math.min(right-margin,2*Math.min(center-margin,right-center)));
  thoughtBubble.style.setProperty('--bubble-width',Math.floor(Math.min(availableWidth,560))+'px');
@@ -1036,7 +1072,7 @@ function fitTabletThoughts(){
 }
 window.positionThoughtBubble=fitTabletThoughts;
 const readingObserver=new ResizeObserver(fitTabletThoughts);
-readingObserver.observe(settingsPanel);readingObserver.observe(document.getElementById('ask-block'));
+readingObserver.observe(settingsPanel);readingObserver.observe(askDock);readingObserver.observe(document.getElementById('ask-block'));
 document.fonts.ready.then(()=>{fittedRowWidth=-1;fitTabletThoughts()});
 
 let fittedRowWidth=-1,writing=null,lastStroke=-Infinity,ancreBulle=0;
@@ -1289,8 +1325,8 @@ function refreshActive(){
 function showAskState(){
  const q=questionState(activeId);
  const deep=activeId==='profond';
- const parent=deep?display:settingsPanel;
- if(askBlock.parentNode!==parent)parent.append(askBlock);
+ const parent=deep?askDock:settingsPanel;
+ if(askBlock.parentNode!==parent){if(deep)parent.prepend(askBlock);else parent.append(askBlock);}
  document.getElementById('source-options').hidden=deep;
  askBlock.hidden=!deep&&thoughtSource!=='profond';
  if(askInput.value!==q.draft)askInput.value=q.draft;
@@ -1396,15 +1432,9 @@ const retrySuggestions=document.getElementById('suggest-retry'),localNotice=docu
 const thinkClock=document.getElementById('think-clock');
 const localQuestions=()=>[t('localDecision'),t('localLie')];
 let suggestionRequest=0,suggestionError=null;
-function paintModelChoices(){
- for(const option of modelChoice?.options||[]){
-  option.dataset.labelFr??=option.textContent;
-  option.textContent=option.dataset.labelFr.replace(/ · gratuit$/u,' · '+t('modelFree'));
- }
-}
 const quotaPanel=document.getElementById('quotas'),quotaList=document.getElementById('quotas-list');
 const thoughtModel=document.getElementById('thought-model');
-const freeModels={qwen:'Qwen 3.8 27B',oss:'GPT-OSS 120B',oss20:'GPT-OSS 20B'};
+const freeModels={qwen:'Qwen 3.8',oss:'GPT-OSS 120B',oss20:'GPT-OSS 20B'};
 const quotaFormat={fr:new Intl.NumberFormat('fr-FR'),en:new Intl.NumberFormat('en-GB')};
 let quotaRows=[],quotaFetch=null,lastAnswerModel=null;
 const modelKeys=model=>[model?.cle,model?.id,model?.modele,model?.court,model?.label].filter(v=>typeof v==='string'&&v);
@@ -1427,19 +1457,9 @@ function shortModel(model){
  const label=model?.court||listed?.court||(key?freeModels[key]+' · '+t('modelFree'):model?.label||listed?.label||model?.modele||model?.id||'');
  return label.replace(/(\s*·\s*)(?:gratuit|free)$/iu,'$1'+t('modelFree'));
 }
-function lastQuotaCall(model){
- const value=model.dernier_appel;
- return (typeof value==='number'?value:Date.parse(value)/1000)||0;
-}
-function activeQuotaModel(){
- const available=quotaRows.find(r=>r.model.dispo!==false)||quotaRows[0];
- const latest=quotaRows.reduce((best,row)=>lastQuotaCall(row.model)>lastQuotaCall(best?.model||{})?row:best,null);
- return (latest||available)?.model;
-}
 function paintThoughtModel(){
  const q=questions.get(activeId);
- const actual=q?.reply?.submitted?(q.replyIdentity||replyModel(q.reply)):null;
- const model=actual||activeQuotaModel();
+ const model=q?.reply?.submitted?(q.replyIdentity||replyModel(q.reply)):null;
  const text=shortModel(model);
  thoughtModel.hidden=!text;
  thoughtModel.dataset.modelTone=modelTone(model);
@@ -1452,19 +1472,21 @@ function quotaNumber(n){return Number.isFinite(n)?quotaFormat[langue].format(n):
 function paintQuotaResets(){
  for(const row of quotaRows){
   const reset=row.model.requetes?.reset_s;
-  if(!Number.isFinite(reset)){setLabel(row.reset,t('quotaResetUnknown'));continue;}
-  const s=Math.max(0,Math.ceil(reset-(performance.now()-row.at)/1000));
+  const s=Number.isFinite(reset)?Math.max(0,Math.ceil(reset-(performance.now()-row.at)/1000)):null;
+  row.reset.toggleAttribute('data-stale',s===0);
+  if(s===null){setLabel(row.reset,t('quotaResetUnknown'));continue;}
   const duration=t('quotaDuration',Math.floor(s/3600),Math.floor(s/60)%60,s%60);
   setLabel(row.reset,s?t('quotaReset',duration):t('quotaResetElapsed'));
  }
 }
 function paintQuotas(){
  for(const row of quotaRows){
-  const {model,el,name,count,tokens}=row,req=model.requetes;
+  const {model,el,name,count,tokens,answer}=row,req=model.requetes;
   const last=sameQuotaModel(model,lastAnswerModel);
   if(last)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
+  setLabel(answer,t('quotaAnswer'));answer.hidden=!last;
   el.dataset.modelTone=modelTone(model);
-  setLabel(name,shortModel(model));
+  setLabel(name,freeModels[model.cle]||shortModel(model));
   const requests=Number.isFinite(req?.limite)?quotaNumber(req?.restant)+' / '+quotaNumber(req.limite):quotaNumber(req?.restant);
   setLabel(count,t('quotaRequests',requests,req?.limite===1||req?.limite==null&&req?.restant===1));
   setLabel(tokens,t('quotaTokens',quotaNumber(model.jetons?.restant),model.jetons?.restant===1));
@@ -1474,11 +1496,11 @@ function paintQuotas(){
 }
 function quotaRow(model,tone,at){
  const el=document.createElement('li');el.dataset.model=model.cle;
- const fields=['quota-model','quota-count','quota-reset','quota-tokens'].map(className=>{
+ const fields=['quota-model','quota-count','quota-tokens','quota-reset','quota-answer'].map(className=>{
   const node=document.createElement('span');node.className=className;el.append(node);return node;
  });
- const [name,count,reset,tokens]=fields;
- return {model,tone,at,el,name,count,reset,tokens};
+ const [name,count,tokens,reset,answer]=fields;
+ return {model,tone,at,el,name,count,reset,tokens,answer};
 }
 async function loadQuotas(){
  const request={};quotaFetch=request;
@@ -1504,26 +1526,9 @@ function noteReplyModel(q,reply){
  if(row&&reply.quota){row.model={...row.model,...reply.quota};row.at=performance.now();}
  paintQuotas();
 }
-function reserveQuotaSpace(){
- // L’historique reste centré quand il tient ; sinon il commence après les quotas.
- const bottom=quotaPanel.offsetHeight?quotaPanel.offsetTop+quotaPanel.offsetHeight+18:0;
- if(bottom){
-  display.style.setProperty('--quotas-history-shift',bottom-display.clientHeight/2+'px');
-  display.style.setProperty('--quotas-history-room',Math.max(0,display.clientHeight-bottom-12)+'px');
- }else{
-  display.style.removeProperty('--quotas-history-shift');display.style.removeProperty('--quotas-history-room');
- }
-}
-async function loadModelChoices(){
- if(!modelChoice)return;   // site public : la rotation est côté relais
- const catalog=await apiJson('/api/pensee/modeles',{cache:'no-store'},6000);
- for(const option of modelChoice.options){
-  const model=catalog.modeles.find(item=>item.id===option.value);
-  if(!model)continue;
-  option.dataset.labelFr=model.label;
- }
- paintModelChoices();
- fitTabletThoughts();
+function reserveAskSpace(){
+ const reserve=askDock.offsetHeight?display.clientHeight-askDock.offsetTop+16:12;
+ display.style.setProperty('--history-floor',reserve+'px');
 }
 function updateThinkClock(){
  const q=questionState(activeId);
@@ -1643,7 +1648,7 @@ async function poserQuestion(proposal,origine){
   q.solHumeur=humeurPensee;
   const d=await apiJson('/api/pensee/question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,langue,modele,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
   if(!Array.isArray(d?.phrases))throw localizedError('badPhrases');
-  const reply={quota:d.quota,modele:d.modele||modele,submitted:Date.now()/1000,etat:'veille',titre:'PENSÉE',session:'profond',question:d.question||question,tache:d.question||question,phrases:d.phrases,age_pensee:0};
+  const reply={quota:d.quota,modele:d.modele,submitted:Date.now()/1000,etat:'veille',titre:'PENSÉE',session:'profond',question:d.question||question,tache:d.question||question,phrases:d.phrases,age_pensee:0};
   if(id==='profond')reply.feedVersion=thoughtVersion(boxes.find(b=>b.id===id));
   if(!validThought(reply))throw localizedError('badPhrases');
   if(reply.tache!==question)rememberQuestion(id,reply.tache);
@@ -1678,7 +1683,7 @@ async function poursuivreReflexion(texte){
  const id=activeId,q=questionState(id),piste=String(texte||'').replace(/\s+/g,' ').trim();
  if(!q.reply||q.pending||(q.follow||0)>=3)return;
  const base=String(q.reply.question||q.asked?.texte||'').replace(/\s+/g,' ').trim().slice(0,120);
- const langueRelance=langue,demande=t('followPrompt',base,piste.length>=3?piste:'').slice(0,300);
+ const langueRelance=langue,modele=modeleChoisi(),demande=t('followPrompt',base,piste.length>=3?piste:'').slice(0,300);
  q.started=performance.now();
  q.pending=true;q.follow=(q.follow||0)+1;q.status='';showAskState();updateFollow();
  try{
@@ -1688,7 +1693,7 @@ async function poursuivreReflexion(texte){
   for(let essai=0;essai<3&&!d;essai++){
    try{
     d=await apiJson('/api/pensee/question',{method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({question:demande,langue:langueRelance,modele:modeleChoisi()||undefined,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
+     body:JSON.stringify({question:demande,langue:langueRelance,modele,humeur:q.solHumeur,...(id==='profond'?{}:{box_id:id})})},180000);
    }catch(error){
     const reste=Number((String(error?.detail||'').match(/(\d+)/)||[])[1]);
     if(error?.statut!==429||essai>=2||!Number.isFinite(reste))throw error;
@@ -1853,12 +1858,12 @@ window.afficherErreur=function(key){
  sceneError=key;
  document.body.classList.add('failed');document.getElementById('error').textContent=t(key);
 };
-paintInterface();paintModelChoices();
+paintInterface();
 document.getElementById('language').addEventListener('click',event=>{
  const button=event.target.closest('button[data-language]');
  if(!button||button.dataset.language===langue)return;
  langue=button.dataset.language;saveOption('langue',langue);
- paintInterface();paintSceneLabel();paintModelChoices();paintQuotas();peindreBulle();
+ paintInterface();paintSceneLabel();paintQuotas();peindreBulle();
  if(sceneError)document.getElementById('error').textContent=t(sceneError);
  const visitor=thoughtQuestion.querySelector('.q-text');
  if(visitor)thoughtQuestion.setAttribute('aria-label',t('visitor',visitor.textContent));
@@ -1867,13 +1872,12 @@ document.getElementById('language').addEventListener('click',event=>{
  window.dispatchEvent(new Event('thinky-language-change'));
 });
 if(!MULTI){
- if(location.protocol!=='file:')loadModelChoices().catch(()=>{});
  selectBox(primaryId,false);
  if(location.protocol!=='file:'){
   pollThought();setInterval(pollThought,2000);
   if(!MINI){
-   const quotaLayout=new ResizeObserver(reserveQuotaSpace);
-   quotaLayout.observe(quotaPanel);quotaLayout.observe(display);
+   const dockLayout=new ResizeObserver(reserveAskSpace);
+   dockLayout.observe(askDock);dockLayout.observe(display);
    window.addEventListener('sol-reponse',loadQuotas);
    loadQuotas();setInterval(loadQuotas,30000);setInterval(paintQuotaResets,1000);
   }
@@ -5036,18 +5040,17 @@ renderer.setAnimationLoop(animate);
 
     const style = document.createElement('style');
     style.textContent = [
-      '#historique{position:absolute;right:clamp(14px,3.2vw,46px);top:50%;transform:translateY(-50%);',
+      '#historique{position:absolute;right:clamp(14px,3.2vw,46px);top:calc(76px + var(--safe-top));bottom:var(--history-floor,12px);',
+      'align-content:safe center;overflow:auto;scrollbar-width:thin;pointer-events:none;',
       'width:min(290px,27vw);text-align:right;font:12px/1.55 var(--font-pensee);color:var(--panel-ink);',
       'opacity:.62;text-shadow:0 1px 7px rgba(6,9,14,.6);transition:opacity .3s ease;z-index:3}',
       '#historique:hover{opacity:.95}',
-      '#display:has(#quotas:not([hidden])) #historique{transform:translateY(max(-50%,var(--quotas-history-shift,-100dvh)));',
-      'max-height:var(--quotas-history-room,none);overflow:auto;scrollbar-width:thin}',
-      '#historique ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}',
+      '#historique ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}',
       '#historique li{margin:0}',
-      '#historique li button{all:unset;cursor:pointer;display:block;width:100%;text-align:right;',
+      '#historique li button{all:unset;pointer-events:auto;cursor:pointer;display:block;width:100%;text-align:right;',
       'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;font:inherit}',
       '#historique li button:hover,#historique li button:focus-visible{text-decoration:underline}',
-      '#historique .h-filtre{all:unset;cursor:pointer;display:block;margin-inline-start:auto;margin-top:12px;',
+      '#historique .h-filtre{all:unset;pointer-events:auto;cursor:pointer;display:block;margin-inline-start:auto;margin-top:12px;',
       'font-size:11px;opacity:.6}',
       '#historique .h-filtre:hover{opacity:1}',
       '@media (max-width:1000px),(max-height:560px){#historique{display:none}}'
