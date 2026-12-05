@@ -179,7 +179,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #settings-toggle svg{width:20px;height:20px}
 #settings-panel{opacity:.7;position:absolute;top:56px;right:0;width:248px;max-width:calc(100vw - 32px - var(--safe-left) - var(--safe-right));max-height:calc(100dvh - 88px - var(--safe-top) - var(--safe-bottom));overflow-y:auto;padding:16px;border-radius:16px;background:#f7f8fc;box-shadow:0 8px 32px #30384914}
 .option,#source-options label{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:32px}
-#layout-choice,#model-choice,#ask-input,#ask-send{border:1px solid #34394640;border-radius:4px;background:#fff;padding:8px}
+#layout-choice,#ask-input,#ask-send{border:1px solid #34394640;border-radius:4px;background:#fff;padding:8px}
 #source-options{margin:8px 0 0;border:0;border-top:1px solid #34394620;padding:8px 0 0;min-width:0}
 #source-options legend{float:left;width:100%;padding:0;font-size:var(--small);text-transform:uppercase;letter-spacing:.14em}
 #source-options label{clear:both;cursor:pointer}
@@ -426,35 +426,44 @@ body[data-theme="sombre"]{--panel-paper:rgba(16,18,25,.18);--panel-ink:#fffaf1;-
  background:var(--language-paper,#fbfaf6f0);border-color:color-mix(in srgb,var(--vote) 55%,transparent)}
 #language button[aria-pressed="true"]{background:var(--language-active,#dfe4ea)}
 body[data-theme="sombre"] #settings{--language-paper:#101219f2;--language-active:#333b4a}
-/* Les quotas suivent le formulaire dans une grille, sans recouvrir la scène ou l’historique. */
-#ask-dock{position:absolute;z-index:4;bottom:calc(26px + var(--safe-bottom));
- left:max(calc(16px + var(--safe-left)),calc(50% - 310px));right:calc(16px + var(--safe-right));
- display:grid;grid-template-columns:minmax(0,620px) minmax(0,320px);gap:14px;align-items:end;pointer-events:none}
+/* Les deux panneaux partagent le bas de la scène, sans empiéter l’un sur l’autre. */
+#display{--history-width:clamp(174px,19vw,272px);--history-right:calc(16px + var(--safe-right));--dock-bottom:calc(16px + var(--safe-bottom))}
+#ask-dock{position:absolute;z-index:4;bottom:var(--dock-bottom);
+ left:max(calc(16px + var(--safe-left)),calc(50% - 310px));
+ right:max(calc(var(--history-right) + var(--history-width) + 14px),calc(50% - 310px));pointer-events:none}
 #ask-dock:not(:has(>#ask-block:not([hidden]))){display:none}
-#ask-dock>#ask-block{position:static;transform:none;width:auto;min-width:0;pointer-events:auto}
-body[data-layout="echo"] #ask-dock{bottom:8px}
-#model-field{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
-#model-label{flex:none;color:var(--panel-ink);font:500 11px/1.3 var(--font-pensee)}
-#model-choice{min-width:0;max-width:100%;min-height:44px;padding:6px 9px;border:1px solid #737f8c;
- border-radius:8px;background:#e8edf0;color:#253342;font:500 12px/1.25 var(--font-pensee);cursor:pointer}
-#model-choice:focus-visible{outline:2px solid #647b96}
-body[data-theme="sombre"] #model-choice{color-scheme:dark;background:#242d38;color:#ecf0f3;border-color:#637186}
-body[data-theme="sombre"] #model-choice:focus-visible{outline-color:#aabed2}
-#quotas{--quota-ink:#283540;--quota-muted:#4a5865;--quota-stale:#725331;
- min-width:0;padding:9px 10px;border:1px solid #bdc9d2;border-radius:14px;background:#edf0f2;color:var(--quota-ink);
- box-shadow:0 4px 16px #27344518;font:400 12px/1.25 Arial,system-ui,sans-serif;pointer-events:auto}
-body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--quota-stale:#ddbf95;
- background:#202832;border-color:#495663}
+#ask-dock>#ask-block{position:static;transform:none;width:auto;min-width:0;pointer-events:auto;gap:5px;--panel-padding:9px 14px}
+body[data-layout="echo"] #display{--dock-bottom:8px}
+#ask-block .ask-heading{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;min-height:24px}
+#ask-block #suggest-retry:not([hidden]){position:static;width:24px;height:24px}
+#ask-block #ask-humeur{margin:0 0 0 auto;gap:4px}
+#ask-block #local-notice:not([hidden]){order:1;flex-basis:100%}
+#ask-block #ask-themes{margin:1px 0 0;padding:0;gap:3px 4px}
+#ask-block .ask-entry{padding:1px 3px;gap:5px}
+#ask-block #ask-input{height:44px;padding-block:12px;scroll-padding-block:12px}
+#ask-block #ask-send{width:44px;height:44px}
+#ask-block #ask-voice{--voice-target:44px}
+#quotas{--quota-ink:#26333e;--quota-muted:#4a5865;--quota-stale:#725331;--quota-card:#f0f3f5;--quota-rim:#a7b4bd;
+ min-width:0;color:var(--quota-ink);font:400 12px/1.25 Arial,system-ui,sans-serif}
+body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--quota-stale:#ddbf95;--quota-card:#202832;--quota-rim:#657484}
 #quotas[hidden],#thought-model[hidden]{display:none}
-#quotas-title{margin:0 0 7px;font:600 12px/1.25 Arial,system-ui,sans-serif}
+#quotas-title{margin:0 0 4px;color:var(--panel-ink);font:700 11px/1.25 var(--font-pensee)}
 #quotas-list{list-style:none;margin:0;padding:0;display:grid;
- grid-template-columns:minmax(0,.96fr) minmax(0,1.055fr) minmax(0,.985fr);gap:5px}
-#quotas-list li{min-width:0;display:grid;align-content:start;gap:2px;padding:3px 4px 3px 5px;
- border-radius:4px;border-inline-start:2px solid var(--model-mark);overflow-wrap:anywhere}
-.quota-model{font-weight:700}
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#quotas-list li{min-width:0;display:flex}
+.quota-button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:0 5px;
+ width:100%;min-width:0;min-height:44px;padding:3px 7px;text-align:start;font:inherit;color:inherit;
+ border:1px solid var(--quota-rim);border-inline-start:3px solid var(--model-mark);border-radius:8px;
+ background:var(--quota-card);cursor:pointer}
+.quota-button:not(:disabled):hover{background:color-mix(in srgb,var(--model-mark) 15%,var(--quota-card))}
+.quota-button[aria-pressed="true"]{border-color:var(--model-mark);box-shadow:inset 0 0 0 1px var(--model-mark);
+ background:color-mix(in srgb,var(--model-mark) 25%,var(--quota-card))}
+.quota-button:focus-visible{outline:2px solid var(--quota-ink);outline-offset:1px}
+.quota-button:disabled{cursor:default}
+.quota-model{font-weight:700;overflow-wrap:anywhere}
 .quota-count,.quota-reset{display:block;font-variant-numeric:tabular-nums}
-.quota-count{font-size:17px;font-weight:650;line-height:1.15}
-.quota-reset{font-size:11px;color:var(--quota-muted);white-space:nowrap}
+.quota-count{font-size:16px;font-weight:700;line-height:1.15}
+.quota-reset{grid-column:1/-1;font-size:11px;color:var(--quota-muted);white-space:nowrap}
 .quota-reset[data-stale]{color:var(--quota-stale)}
 [data-model-tone="0"]{--model-mark:#72897d}
 [data-model-tone="1"]{--model-mark:#71869e}
@@ -462,15 +471,37 @@ body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--qu
 #thought-model{flex:none;display:flex;align-items:center;gap:6px;padding:3px 12px 4px;
  font:400 10px/1.2 var(--font-pensee);letter-spacing:.04em;text-transform:uppercase;color:var(--panel-ink)}
 #thought-model::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--model-mark,currentColor)}
-@media(max-width:760px){
- #ask-dock{left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right));bottom:calc(10px + var(--safe-bottom));
-  grid-template-columns:minmax(0,1fr);gap:8px}
- #ask-themes button{min-height:24px;padding-inline:7px}
+#historique{position:absolute;z-index:3;right:var(--history-right);bottom:var(--dock-bottom);width:var(--history-width);
+ display:grid;gap:5px;padding:9px 12px;border-radius:14px;text-align:right;
+ font:400 11px/1.35 var(--font-pensee);color:var(--panel-ink);background:#f7f8fce8;box-shadow:var(--panel-shadow)}
+body[data-theme="sombre"] #historique{background:#161b23ed}
+#historique[hidden]{display:none}
+#historique-title{margin:0;font:700 11px/1.25 var(--font-pensee)}
+#historique ol{list-style:none;margin:0;padding:0;max-height:calc(6lh + 48px);overflow:auto;scrollbar-width:thin}
+#historique li button,#historique .h-filtre{display:block;border:0;border-radius:3px;background:none;color:inherit;
+ font:inherit;text-align:inherit;cursor:pointer}
+#historique li button{width:100%;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#historique button:hover{text-decoration:underline}
+#historique button:focus-visible{outline-offset:-2px}
+#historique .h-filtre{justify-self:end;padding:2px 4px;font-size:10px;text-decoration:underline;text-underline-offset:2px}
+#history-empty{margin:0}
+@media(max-width:1150px){
+ #ask-dock>#ask-block{--panel-padding:6px 12px;gap:3px}
+ #ask-block #suggestions button{font-size:12px;line-height:1.25;padding-block:4px}
+ #ask-block #ask-themes{gap:2px 4px}
 }
-@media(max-width:355px){
- #quotas{padding-inline:7px}
- #quotas-list{gap:4px}
- #quotas-list li{padding-inline:3px 1px}
+@media(801px <= width <= 1150px){
+ #ask-dock>#ask-block{--panel-padding:5px 12px;gap:2px}
+ #ask-block #ask-themes{gap:2px 3px}
+ #ask-block #ask-themes button{font-size:10px;padding-inline:3px}
+}
+@media(max-width:800px){
+ #ask-dock{left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right));bottom:calc(10px + var(--safe-bottom))}
+ #ask-block #ask-themes button{min-height:24px;padding-inline:7px}
+}
+@media(max-width:450px){
+ .quota-button{grid-template-columns:minmax(0,1fr);gap:2px;padding:5px 5px 5px 6px;font-size:11px}
+ .quota-reset{font-size:10px}
 }
 @media (max-width:640px){
  #settings{top:var(--safe-top)}
@@ -485,15 +516,15 @@ body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--qu
  #language button[aria-pressed="true"]::before{background:var(--language-active,#dfe4ea);border-color:#8b929d}
 }
 #ask-humeur b{width:14px;height:14px;display:grid;place-items:center;border:1px solid currentColor;border-radius:4px;font:700 10px/1 var(--font-pensee)}
-body[data-stacked="true"] #ask-humeur{margin-top:4px}
-body[data-stacked="true"] #ask-themes{margin-top:4px;justify-content:flex-start}
 @media (max-height:560px){
 #ask-themes{margin-top:2px;gap:4px}
 #ask-themes button{padding:2px 6px;font-size:10px;line-height:1.1;min-height:0}
+body:not([data-reading-flow]) #historique{display:none}
+body:not([data-reading-flow]) #ask-dock{right:max(calc(16px + var(--safe-right)),calc(50% - 310px))}
 }
 @media (max-height:520px){#ask-themes{display:none}}
 /* Téléphone étroit : la scène, le fil et les commandes partagent le défilement natif. */
-@media (width < 420px){
+@media (max-width:800px){
  html:has(body[data-reading-flow]){height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto}
  body[data-reading-flow],body[data-reading-flow] #display{height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto}
  body[data-reading-flow] #display{display:flex;flex-direction:column;padding-bottom:calc(10px + var(--safe-bottom))}
@@ -505,6 +536,8 @@ body[data-stacked="true"] #ask-themes{margin-top:4px;justify-content:flex-start}
  body[data-reading-flow] #bubble:not(.has-thoughts){display:none}
  body[data-reading-flow] #display #thought-rows{overflow:visible;overscroll-behavior:auto}
  body[data-reading-flow] #display #bubble :is(.thought-ink,.q-text){display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+ body[data-reading-flow] #historique{position:static;width:auto;margin:0 calc(12px + var(--safe-right)) 8px calc(12px + var(--safe-left));text-align:start}
+ body[data-reading-flow] #historique ol{max-height:calc(3lh + 24px)}
  body[data-reading-flow] #ask-dock{position:static;margin:0 calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left))}
  body[data-reading-flow] #display:has(#settings-panel:not([hidden])) > #ask-dock{visibility:visible}
  body[data-reading-flow] #ask-themes{display:flex}
@@ -542,6 +575,7 @@ body[data-mini="1"]{background:#0b0a10}
 body[data-mini="1"] #bubble,
 body[data-mini="1"] #box-labels,
 body[data-mini="1"] #settings,
+body[data-mini="1"] #historique,
 body[data-mini="1"] #ask-dock,
 body[data-mini="1"] #ask-block,
 body[data-mini="1"] #think-clock,
@@ -625,11 +659,23 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <p class="credit-signature">Réalisé par <a href="https://seinedev.fr" target="_blank" rel="noopener noreferrer">SeineDev</a></p>
 </section></div>
 <div id="bubble" role="status" aria-live="polite" aria-atomic="false"><div id="thought-model" hidden></div></div>
+<aside id="historique" aria-labelledby="historique-title" hidden>
+<h2 id="historique-title">Historique partagé</h2>
+<ol role="list" hidden></ol>
+<p id="history-empty" hidden>Aucune question partagée pour le moment.</p>
+<button type="button" class="h-filtre"></button>
+</aside>
 <div id="ask-dock">
 <div id="ask-block" hidden>
 <div class="ask-heading"><label class="ask-title" id="ask-title" for="ask-input">QUESTIONS</label>
 <button id="suggest-retry" type="button" aria-label="Recharger les questions" title="Recharger les questions">↻</button>
-<small id="local-notice" hidden>questions locales — API injoignable</small></div>
+<small id="local-notice" hidden>questions locales — API injoignable</small>
+<p id="think-clock" role="timer" hidden></p>
+<div id="ask-humeur" role="group" aria-label="Humeur de l'agent">
+<button type="button" data-humeur="neutre" aria-pressed="true"><b>·</b>Neutre</button>
+<button type="button" data-humeur="bon" aria-pressed="false"><b>+</b>Bon</button>
+<button type="button" data-humeur="mauvais" aria-pressed="false"><b>−</b>Mauvais</button>
+</div></div>
 <div id="suggestions" aria-label="Questions proposées"></div>
 <!-- PASSE O — VOCAL -->
 <div class="ask-entry">
@@ -639,28 +685,19 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <span class="ask-voice-listening" aria-hidden="true">J’écoute…</span>
 </button>
 <button id="ask-send" type="button" aria-label="Poser la question" title="Poser la question">↑</button></div>
-<div id="model-field">
-<label id="model-label" for="model-choice">Modèle</label>
-<select id="model-choice" name="modele">
-<option value="auto" selected>Auto · rotation</option>
+<section id="quotas" aria-labelledby="quotas-title" aria-describedby="quota-model-help" hidden>
+<h2 id="quotas-title">Requêtes restantes · Groq</h2><ul id="quotas-list" role="list"></ul>
+<span id="quota-model-help" hidden></span><span id="quota-stale-description" hidden></span>
+</section>
+<select id="model-choice" name="modele" hidden>
+<option value="auto" selected>Auto</option>
 <option value="qwen">Qwen 3.8</option>
 <option value="oss">GPT-OSS 120B</option>
 <option value="oss20">GPT-OSS 20B</option>
 </select>
-</div>
 <div id="ask-themes" role="group" aria-label="Thème des questions"></div>
-<div id="ask-humeur" role="group" aria-label="Humeur de l'agent">
-<button type="button" data-humeur="neutre" aria-pressed="true"><b>·</b>Neutre</button>
-<button type="button" data-humeur="bon" aria-pressed="false"><b>+</b>Bon</button>
-<button type="button" data-humeur="mauvais" aria-pressed="false"><b>−</b>Mauvais</button>
-</div>
-<p id="think-clock" role="timer" hidden></p>
 <p id="ask-status" role="status"></p>
 </div>
-<aside id="quotas" aria-labelledby="quotas-title" hidden>
-<h2 id="quotas-title">Requêtes restantes · Groq</h2><ul id="quotas-list" role="list"></ul>
-<span id="quota-stale-description" hidden></span>
-</aside>
 </div>
 </main>
 <div id="error" role="alert"></div>
@@ -683,7 +720,8 @@ const interfaceLabels=[
  ['[name="theme"][value="clair"] + span','Clair','Light'],
  ['[name="theme"][value="sombre"] + span','Sombre','Dark'],
  ['#quotas-title','Requêtes restantes · Groq','Requests left · Groq'],
- ['#model-label','Modèle','Model'],
+ ['#historique-title','Historique partagé','Shared history'],
+ ['#history-empty','Aucune question partagée pour le moment.','No shared questions yet.'],
  ['#source-options [value="activite"]','Activité','Activity','parent'],
  ['#source-options [value="profond"]','Pensée','Thought','parent'],
  ['#legende-puces legend','Légende des étapes','Thinking stages'],
@@ -719,6 +757,8 @@ const messages={
  quotaResetUnknown:['reset inconnu','reset unknown'],
  quotaResetElapsed:['reset écoulé','reset elapsed'],
  quotaStaleDescription:['Après échéance, les compteurs concernés restent au dernier relevé.','After expiry, the affected counts still show the last reading.'],
+ quotaModelHelp:['Sélectionne un modèle. Désélectionne-le pour revenir à la rotation automatique.','Select a model. Deselect it to return to automatic rotation.'],
+ quotaCount:[n=>n+' requêtes restantes',n=>n+' requests left'],
  thoughtModel:[n=>'Modèle : '+n,n=>'Model: '+n],
  localDecision:["Qu’est-ce qu’une bonne décision ?",'What makes a good decision?'],
  localLie:['Mentirais-tu pour être aimé ?','Would you lie to be loved?'],
@@ -726,7 +766,6 @@ const messages={
  followLimit:['Relance épuisée','Follow-up limit reached'], thinking:['Réflexion…','Thinking…'],
  follow:['Poursuivre','Continue'],
  clock:[n=>'RÉFLEXION EN COURS · '+n+' s',n=>'THINKING · '+n+' s'],
- history:['Dernières questions','Recent questions'],
  filterOn:['grossièretés masquées','profanity hidden'], filterOff:['grossièretés affichées','profanity shown'],
  working:['travaille','working'], idle:['veille','idle'], ongoing:['en cours','in progress'], resting:['au repos','at rest'],
  htmlResponse:['Le service a renvoyé une page web. Une connexion est peut-être nécessaire.','The service returned a web page. You may need to sign in.'],
@@ -912,7 +951,7 @@ if(MINI){const suivre=()=>{placerBulle();requestAnimationFrame(suivre)};requestA
 const tabletLayout={get matches(){return document.body.dataset.layout==='echo'}};
 const display=document.getElementById('display'),settings=document.getElementById('settings'),settingsPanel=document.getElementById('settings-panel'),settingsToggle=document.getElementById('settings-toggle');
 const askDock=document.getElementById('ask-dock');
-const readingFlow=matchMedia('(width < 420px)');
+const readingFlow=matchMedia('(max-width:800px)');
 function storedOption(key,fallback){try{return localStorage.getItem(key)??fallback}catch(_){return fallback}}
 function saveOption(key,value){try{localStorage.setItem(key,value)}catch(_){/* Storage may be disabled. */}}
 function scaleDisplay(){
@@ -952,7 +991,6 @@ const modelChoice=document.getElementById('model-choice');
 const modeleStorageKey='thinky-model-selection';
 modelChoice.value=storedOption(modeleStorageKey,'auto');
 if(modelChoice.selectedIndex<0)modelChoice.value='auto';
-modelChoice.addEventListener('change',()=>saveOption(modeleStorageKey,modelChoice.value));
 const modeleChoisi=()=>['qwen','oss','oss20'].includes(modelChoice.value)?modelChoice.value:undefined;
 let avatarMode=storedOption('avatar','cube');
 if(!['points','cube','masque'].includes(avatarMode))avatarMode='cube';
@@ -1055,8 +1093,7 @@ function fitTabletThoughts(){
  if(!avatar||avatar.right<=avatar.left)return;
  const center=scene.offsetLeft+(avatar.left+avatar.right)/2;
  const top=Math.max(compact?8:margin,stacked?settings.offsetTop+settings.offsetHeight+6:0);
- const historique=stacked?null:document.getElementById('historique');
- const right=historique?.offsetWidth?Math.min(w-margin,historique.offsetLeft-8):w-margin;
+ const right=w-margin;
  // Ancre stable : la lévitation fait varier robotBounds.top de ±6 px, ce qui changeait la
  // hauteur disponible à chaque image et rognait des lignes. Zone morte de 24 px.
  const brut=scene.offsetTop+avatar.top-26/scale;
@@ -1461,7 +1498,7 @@ const thinkClock=document.getElementById('think-clock');
 const localQuestions=()=>[t('localDecision'),t('localLie')];
 let suggestionRequest=0,suggestionError=null;
 const quotaPanel=document.getElementById('quotas'),quotaList=document.getElementById('quotas-list');
-const quotaStaleDescription=document.getElementById('quota-stale-description');
+const quotaModelHelp=document.getElementById('quota-model-help'),quotaStaleDescription=document.getElementById('quota-stale-description');
 const thoughtModel=document.getElementById('thought-model');
 const freeModels={qwen:'Qwen 3.8',oss:'GPT-OSS 120B',oss20:'GPT-OSS 20B'};
 const quotaFormat={fr:new Intl.NumberFormat('fr-FR'),en:new Intl.NumberFormat('en-GB')};
@@ -1513,27 +1550,44 @@ function paintQuotaResets(){
   hasStale ||= s===0;
   setLabel(row.reset,s===null?t('quotaResetUnknown'):s===0?t('quotaResetElapsed'):t('quotaReset',quotaDuration(s)));
  }
- setLabel(quotaStaleDescription,t('quotaStaleDescription'));
- if(hasStale){
-  if(!quotaPanel.hasAttribute('aria-describedby'))quotaPanel.setAttribute('aria-describedby',quotaStaleDescription.id);
- }else quotaPanel.removeAttribute('aria-describedby');
+ const description=quotaModelHelp.id+(hasStale?' '+quotaStaleDescription.id:'');
+ if(quotaPanel.getAttribute('aria-describedby')!==description)quotaPanel.setAttribute('aria-describedby',description);
+}
+function paintModelSelection(){
+ for(const {model,button} of quotaRows)button.setAttribute('aria-pressed',String(modeleChoisi()===model.cle));
 }
 function paintQuotas(){
  for(const row of quotaRows){
   const {model,el,name,count}=row;
   el.dataset.modelTone=modelTone(model);
   setLabel(name,freeModels[model.cle]||shortModel(model));
-  setLabel(count,quotaNumber(model.requetes?.restant));
+  const total=quotaNumber(model.requetes?.restant);
+  setLabel(count,total);
+  count.setAttribute('aria-label',t('quotaCount',total));
  }
  quotaPanel.hidden=quotaRows.length===0;
- paintQuotaResets();paintThoughtModel();
+ setLabel(quotaModelHelp,t('quotaModelHelp'));
+ setLabel(quotaStaleDescription,t('quotaStaleDescription'));
+ paintModelSelection();paintQuotaResets();paintThoughtModel();
 }
 function quotaRow(model,tone,at){
  const el=document.createElement('li');el.dataset.model=model.cle;
+ const button=document.createElement('button');button.type='button';button.className='quota-button';el.append(button);
+ button.disabled=!Object.hasOwn(freeModels,model.cle);
  const [name,count,reset]=['quota-model','quota-count','quota-reset'].map(className=>{
-  const node=document.createElement('span');node.className=className;el.append(node);return node;
+  const node=document.createElement('span');node.className=className;node.id=className+'-'+tone;button.append(node);return node;
  });
- return {model,tone,at,el,name,count,reset};
+ button.setAttribute('aria-labelledby',name.id);
+ button.setAttribute('aria-describedby',count.id+' '+reset.id);
+ button.addEventListener('click',()=>{
+  modelChoice.value=modeleChoisi()===model.cle?'auto':model.cle;
+  saveOption(modeleStorageKey,modelChoice.value);paintModelSelection();
+ });
+ return {model,tone,at,el,button,name,count,reset};
+}
+function setQuotaRows(models,at){
+ quotaRows=models.map((model,i)=>quotaRow(model,i,at));
+ quotaList.replaceChildren(...quotaRows.map(row=>row.el));
 }
 async function loadQuotas(){
  const request={};quotaFetch=request;
@@ -1545,10 +1599,7 @@ async function loadQuotas(){
   const at=performance.now();
   const sameRotation=models.length===quotaRows.length&&models.every((m,i)=>m.cle===quotaRows[i].model.cle);
   if(sameRotation)quotaRows.forEach((row,i)=>{row.model=models[i];row.at=at});
-  else{
-   quotaRows=models.map((model,i)=>quotaRow(model,i,at));
-   quotaList.replaceChildren(...quotaRows.map(row=>row.el));
-  }
+  else setQuotaRows(models,at);
   paintQuotas();
  }catch(_){/* Le dernier relevé connu reste affiché. */}
 }
@@ -1560,10 +1611,6 @@ function noteReplyModel(q,reply){
   if(reply.quota.requetes)row.at=performance.now();
  }
  paintQuotas();
-}
-function reserveAskSpace(){
- const reserve=askDock.offsetHeight?display.clientHeight-askDock.offsetTop+16:12;
- display.style.setProperty('--history-floor',reserve+'px');
 }
 function updateThinkClock(){
  const q=questionState(activeId);
@@ -1587,7 +1634,7 @@ function showSuggestions(choices){
 // Jeton d'accès à l'API de pensée : la route n'est plus derrière le cookie du bureau,
 // pour que l'écran de salon puisse poser une question. Ce jeton est le seul rempart,
 // avec la limite de 30 questions par heure côté service.
-const JETON_CARTE='hSCqqODCe31O0bynjNDi6YqmRDm5StVO';
+const JETON_CARTE='';
 async function apiJson(path,options,timeout){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
@@ -1897,6 +1944,11 @@ window.afficherErreur=function(key){
  document.body.classList.add('failed');document.getElementById('error').textContent=t(key);
 };
 paintInterface();
+if(!MINI&&!MULTI){
+ // Les modèles restent sélectionnables même avant le premier relevé ; aucun chiffre n’est simulé.
+ setQuotaRows(Object.keys(freeModels).map(cle=>({cle})),performance.now());
+ paintQuotas();
+}
 document.getElementById('language').addEventListener('click',event=>{
  const button=event.target.closest('button[data-language]');
  if(!button||button.dataset.language===langue)return;
@@ -1914,8 +1966,6 @@ if(!MULTI){
  if(location.protocol!=='file:'){
   pollThought();setInterval(pollThought,2000);
   if(!MINI){
-   const dockLayout=new ResizeObserver(reserveAskSpace);
-   dockLayout.observe(askDock);dockLayout.observe(display);
    window.addEventListener('sol-reponse',loadQuotas);
    loadQuotas();setInterval(loadQuotas,30000);setInterval(paintQuotaResets,1000);
   }
@@ -5070,42 +5120,18 @@ renderer.setAnimationLoop(animate);
 <script>
 (() => {
   'use strict';
-  if (MULTI) return;
+  if (MINI || MULTI) return;
   function demarrer(){
-    if (window.rafraichirHistorique || !document.getElementById('display')) return;
+    const aside = document.getElementById('historique');
+    if (window.rafraichirHistorique || !aside) return;
     let filtre = true;
     try { filtre = localStorage.getItem('historique-filtre') !== '0'; } catch (_) {}
 
-    const style = document.createElement('style');
-    style.textContent = [
-      '#historique{position:absolute;right:clamp(14px,3.2vw,46px);top:calc(76px + var(--safe-top));bottom:var(--history-floor,12px);',
-      'align-content:safe center;overflow:auto;scrollbar-width:thin;pointer-events:none;',
-      'width:min(290px,27vw);text-align:right;font:12px/1.55 var(--font-pensee);color:var(--panel-ink);',
-      'opacity:.62;text-shadow:0 1px 7px rgba(6,9,14,.6);transition:opacity .3s ease;z-index:3}',
-      '#historique:hover{opacity:.95}',
-      '#historique ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}',
-      '#historique li{margin:0}',
-      '#historique li button{all:unset;pointer-events:auto;cursor:pointer;display:block;width:100%;text-align:right;',
-      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;font:inherit}',
-      '#historique li button:hover,#historique li button:focus-visible{text-decoration:underline}',
-      '#historique .h-filtre{all:unset;pointer-events:auto;cursor:pointer;display:block;margin-inline-start:auto;margin-top:12px;',
-      'font-size:11px;opacity:.6}',
-      '#historique .h-filtre:hover{opacity:1}',
-      '@media (max-width:1000px),(max-height:560px){#historique{display:none}}'
-    ].join('');
-    document.head.append(style);
-
-    const aside = document.createElement('aside');
-    aside.id = 'historique';
-    const liste = document.createElement('ol');
-    const bascule = document.createElement('button');
-    bascule.type = 'button';
-    bascule.className = 'h-filtre';
-    aside.append(liste, bascule);
-    document.getElementById('display').append(aside);
+    const liste = aside.querySelector('ol');
+    const vide = document.getElementById('history-empty');
+    const bascule = aside.querySelector('.h-filtre');
 
     const libelle = () => {
-      aside.setAttribute('aria-label', t('history'));
       bascule.textContent = t(filtre ? 'filterOn' : 'filterOff');
     };
     libelle();
@@ -5129,22 +5155,24 @@ renderer.setAnimationLoop(animate);
         li.append(btn);
         liste.append(li);
       }
-      aside.hidden = questions.length === 0;
+      liste.hidden = questions.length === 0;
+      vide.hidden = !liste.hidden;
+      aside.hidden = false;
     }
 
     let enCours = null;
     window.rafraichirHistorique = async () => {
       if (enCours) enCours.abort();
-      enCours = new AbortController();
+      const requete = enCours = new AbortController();
       try {
-        const r = await fetch('/api/pensee/historique?n=12&filtrer=' + (filtre ? 1 : 0), { signal: enCours.signal });
+        const r = await fetch('/api/pensee/historique?n=12&filtrer=' + (filtre ? 1 : 0), { signal: requete.signal });
         if (!r.ok) throw new Error(String(r.status));
         const d = await r.json();
-        remplir(Array.isArray(d.questions) ? d.questions : []);
+        if (enCours === requete && Array.isArray(d.questions)) remplir(d.questions);
       } catch (e) {
-        if (e.name !== 'AbortError') aside.hidden = true;
+        if (enCours === requete && e.name !== 'AbortError') aside.hidden = true;
       } finally {
-        enCours = null;
+        if (enCours === requete) enCours = null;
       }
     };
 

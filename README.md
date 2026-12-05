@@ -35,10 +35,11 @@ rotation, sans jamais casser la lévitation.*
 | **Langues** | sélecteur FR · EN en haut à droite : interface, questions proposées, thèmes et réponse de l'agent dans la langue choisie, sans rechargement ; le choix est mémorisé |
 | **Réponse** | flux en 5-6 lignes, chaque ligne typée par un marqueur, dernière ligne décisive ; voix et animation labiale |
 | **Mémoire visible** | panneau mural 3D qui liste les réponses, classées et colorées par nature |
-| **Historique public** | les dernières questions posées, en texte flottant à droite, cliquables pour les reposer, avec filtre de grossièretés |
+| **Modèles et quotas** | trois cartes sous la saisie affichent les requêtes restantes ; un clic choisit le modèle, un second revient à la rotation automatique |
+| **Historique partagé** | les dernières questions, en bas à droite sur ordinateur et avant la saisie sur mobile ; un clic remplit le champ sans envoyer, avec filtre de grossièretés |
 | **Interaction** | le cube se tourne à la souris ou au doigt (lacet et tangage), avec inertie et retour au repos |
 | **Chargement** | voile plein écran : la scène et l'interface apparaissent ensemble, jamais l'une avant l'autre |
-| **Mobile** | utilisable de 390 px à 1440 px, sans débordement, historique masqué sous 1000 px |
+| **Mobile** | interface sans débordement vérifiée de 320 px à 1440 px ; l’historique reste visible dans la page sur mobile |
 
 ![Version mobile](docs/captures/mobile.jpg)
 
@@ -76,7 +77,8 @@ explicite, CSP stricte sur la page publique (`connect-src` limité à la page et
 
 | Route | Méthode | Rôle |
 |---|---|---|
-| `/api/public/pensee/question` | POST | `{question, humeur, theme, langue}` → réponse découpée en phrases typées (`langue` : `fr` par défaut, `en`) |
+| `/api/public/pensee/question` | POST | `{question, humeur, theme, langue, modele?}` → réponse découpée en phrases typées ; sans `modele`, la rotation décide |
+| `/api/public/pensee/quotas` | GET | modèles de la rotation et dernier quota connu pour chacun |
 | `/api/public/pensee/suggestions` | GET | deux questions à proposer, filtrées par `theme` et `langue` |
 | `/api/public/pensee/themes` | GET | liste des thèmes et de leurs libellés (`langue=fr/en`) |
 | `/api/public/pensee/historique` | GET | dernières questions ; `n` (1-100) et `filtrer=0/1` |
@@ -98,8 +100,9 @@ python3 verifier-passe-o.py ma-passe         # VERDICT : conforme / à corriger
 
 Il vérifie les invariants de rendu (draw calls, triangles, taille d'atlas), l'absence d'erreur
 console, la présence des éléments d'interface et la non-superposition du panneau et de l'avatar,
-sur 1440×900, 960×480 et 390×844. `fabriquer-public.py` produit la version publiée (URLs absolues,
-options de mise au point retirées) à partir de la source de préproduction.
+sur 1440×900, 960×480 et 390×844. `python3 fabriquer-public.py` génère `public/index.html`
+à partir de la source, avec les routes d’API publiques et sans valeur de jeton. L’artefact publié
+sur Cloudflare Pages est préparé séparément, avec les URL absolues de l’API.
 
 ## Lancer en local
 
