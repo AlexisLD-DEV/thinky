@@ -463,24 +463,32 @@ body[data-theme="sombre"] #quotas{--quota-ink:#e7edf1;--quota-muted:#bdc7d0;--qu
 .quota-model{font-weight:700;overflow-wrap:anywhere}
 .quota-count,.quota-reset{display:block;font-variant-numeric:tabular-nums}
 .quota-count{font-size:16px;font-weight:700;line-height:1.15}
+.quota-count[hidden],#quota-auto-status[hidden]{display:none}
 .quota-reset{grid-column:1/-1;font-size:11px;color:var(--quota-muted);white-space:nowrap}
+.quota-reset[data-unmeasured]{white-space:normal}
 .quota-reset[data-stale]{color:var(--quota-stale)}
+#quota-auto-status{margin:3px 0 0;color:var(--quota-muted);font-size:11px;overflow-wrap:anywhere}
+@media (min-width:1050px){
+ #quotas{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline}
+ #quotas-list{grid-column:1/-1;grid-row:2}
+ #quota-auto-status{grid-column:2;grid-row:1;margin:0 0 4px;text-align:end}
+}
 [data-model-tone="0"]{--model-mark:#72897d}
 [data-model-tone="1"]{--model-mark:#71869e}
 [data-model-tone="2"]{--model-mark:#a48a65}
+[data-model-tone="3"]{--model-mark:#9c80af}
 #thought-model{flex:none;display:flex;align-items:center;gap:6px;padding:3px 12px 4px;
  font:400 10px/1.2 var(--font-pensee);letter-spacing:.04em;text-transform:uppercase;color:var(--panel-ink)}
 #thought-model::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--model-mark,currentColor)}
 #historique{position:absolute;z-index:3;right:var(--history-right);bottom:var(--dock-bottom);width:var(--history-width);
- display:grid;gap:5px;padding:9px 12px;border-radius:14px;text-align:right;
- font:400 11px/1.35 var(--font-pensee);color:var(--panel-ink);background:#f7f8fce8;box-shadow:var(--panel-shadow)}
-body[data-theme="sombre"] #historique{background:#161b23ed}
+ display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:9px 12px;text-align:right;
+ font:400 11px/1.35 var(--font-pensee);color:var(--panel-ink);background-color:transparent}
 #historique[hidden]{display:none}
 #historique-title{margin:0;font:700 11px/1.25 var(--font-pensee)}
 #historique ol{list-style:none;margin:0;padding:0;max-height:calc(6lh + 48px);overflow:auto;scrollbar-width:thin}
 #historique li button,#historique .h-filtre{display:block;border:0;border-radius:3px;background:none;color:inherit;
  font:inherit;text-align:inherit;cursor:pointer}
-#historique li button{width:100%;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#historique li button{width:100%;padding:4px;white-space:normal;overflow-wrap:anywhere}
 #historique button:hover{text-decoration:underline}
 #historique button:focus-visible{outline-offset:-2px}
 #historique .h-filtre{justify-self:end;padding:2px 4px;font-size:10px;text-decoration:underline;text-underline-offset:2px}
@@ -671,12 +679,14 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 <button id="suggest-retry" type="button" aria-label="Recharger les questions" title="Recharger les questions">↻</button>
 <small id="local-notice" hidden>questions locales — API injoignable</small>
 <p id="think-clock" role="timer" hidden></p>
+</div>
+<div id="suggestions" aria-label="Questions proposées"></div>
 <div id="ask-humeur" role="group" aria-label="Humeur de l'agent">
 <button type="button" data-humeur="neutre" aria-pressed="true"><b>·</b>Neutre</button>
 <button type="button" data-humeur="bon" aria-pressed="false"><b>+</b>Bon</button>
 <button type="button" data-humeur="mauvais" aria-pressed="false"><b>−</b>Mauvais</button>
-</div></div>
-<div id="suggestions" aria-label="Questions proposées"></div>
+</div>
+<div id="ask-themes" role="group" aria-label="Thème des questions"></div>
 <!-- PASSE O — VOCAL -->
 <div class="ask-entry">
 <textarea aria-labelledby="ask-title" id="ask-input" maxlength="300" rows="1" placeholder="Écris ta question…"></textarea>
@@ -686,16 +696,16 @@ body[data-mini="1"] #bulle-tache[data-actif="1"] .pointe{border-color:#2f6b52}
 </button>
 <button id="ask-send" type="button" aria-label="Poser la question" title="Poser la question">↑</button></div>
 <section id="quotas" aria-labelledby="quotas-title" aria-describedby="quota-model-help" hidden>
-<h2 id="quotas-title">Requêtes restantes · Groq</h2><ul id="quotas-list" role="list"></ul>
+<h2 id="quotas-title">Modèle de pensée</h2><ul id="quotas-list" role="list"></ul>
+<p id="quota-auto-status" hidden></p>
 <span id="quota-model-help" hidden></span><span id="quota-stale-description" hidden></span>
 </section>
 <select id="model-choice" name="modele" hidden>
 <option value="auto" selected>Auto</option>
 <option value="qwen">Qwen 3.8</option>
 <option value="oss">GPT-OSS 120B</option>
-<option value="oss20">GPT-OSS 20B</option>
+<option value="command">Command A</option>
 </select>
-<div id="ask-themes" role="group" aria-label="Thème des questions"></div>
 <p id="ask-status" role="status"></p>
 </div>
 </div>
@@ -719,7 +729,7 @@ const interfaceLabels=[
  ['[name="avatar"][value="masque"] + span','Masque de pluie','Rain mask'],
  ['[name="theme"][value="clair"] + span','Clair','Light'],
  ['[name="theme"][value="sombre"] + span','Sombre','Dark'],
- ['#quotas-title','Requêtes restantes · Groq','Requests left · Groq'],
+ ['#quotas-title','Modèle de pensée','Thought model'],
  ['#historique-title','Historique partagé','Shared history'],
  ['#history-empty','Aucune question partagée pour le moment.','No shared questions yet.'],
  ['#source-options [value="activite"]','Activité','Activity','parent'],
@@ -756,6 +766,8 @@ const messages={
  quotaReset:[d=>'reset dans '+d,d=>'resets in '+d],
  quotaResetUnknown:['reset inconnu','reset unknown'],
  quotaResetElapsed:['reset écoulé','reset elapsed'],
+ quotaUnmeasured:['Quota non mesuré','Quota not measured'],
+ quotaAutoOnly:[text=>'Rotation Auto uniquement · '+text,text=>'Auto rotation only · '+text],
  quotaStaleDescription:['Après échéance, les compteurs concernés restent au dernier relevé.','After expiry, the affected counts still show the last reading.'],
  quotaModelHelp:['Sélectionne un modèle. Désélectionne-le pour revenir à la rotation automatique.','Select a model. Deselect it to return to automatic rotation.'],
  quotaCount:[n=>n+' requêtes restantes',n=>n+' requests left'],
@@ -989,9 +1001,10 @@ if(grainChoice){
 }
 const modelChoice=document.getElementById('model-choice');
 const modeleStorageKey='thinky-model-selection';
+const manualModels=new Map([...modelChoice.options].filter(o=>o.value!=='auto').map(o=>[o.value,o.textContent]));
 modelChoice.value=storedOption(modeleStorageKey,'auto');
-if(modelChoice.selectedIndex<0)modelChoice.value='auto';
-const modeleChoisi=()=>['qwen','oss','oss20'].includes(modelChoice.value)?modelChoice.value:undefined;
+if(modelChoice.selectedIndex<0){modelChoice.value='auto';saveOption(modeleStorageKey,'auto');}
+const modeleChoisi=()=>manualModels.has(modelChoice.value)?modelChoice.value:undefined;
 let avatarMode=storedOption('avatar','cube');
 if(!['points','cube','masque'].includes(avatarMode))avatarMode='cube';
 // La pluie de glyphes verts n'est plus une option : c'est la matière même du masque.
@@ -1498,11 +1511,12 @@ const thinkClock=document.getElementById('think-clock');
 const localQuestions=()=>[t('localDecision'),t('localLie')];
 let suggestionRequest=0,suggestionError=null;
 const quotaPanel=document.getElementById('quotas'),quotaList=document.getElementById('quotas-list');
+const quotaAutoStatus=document.getElementById('quota-auto-status');
 const quotaModelHelp=document.getElementById('quota-model-help'),quotaStaleDescription=document.getElementById('quota-stale-description');
 const thoughtModel=document.getElementById('thought-model');
 const freeModels={qwen:'Qwen 3.8',oss:'GPT-OSS 120B',oss20:'GPT-OSS 20B'};
 const quotaFormat={fr:new Intl.NumberFormat('fr-FR'),en:new Intl.NumberFormat('en-GB')};
-let quotaRows=[],quotaFetch=null;
+let quotaRows=[],autoQuotaRows=[],quotaFetch=null;
 const modelKeys=model=>[model?.cle,model?.id,model?.modele,model?.court,model?.label].filter(v=>typeof v==='string'&&v);
 function sameQuotaModel(a,b){
  const keys=modelKeys(b);
@@ -1512,15 +1526,15 @@ function replyModel(reply){
  return reply?.quota||reply?.modele?{...reply.quota,modele:reply.modele}:null;
 }
 function modelTone(model){
- const row=quotaRows.find(r=>sameQuotaModel(r.model,model));
  const keys=modelKeys(model);
- const known=Object.keys(freeModels).findIndex(key=>keys.includes(key));
- return known>=0?known:row?.tone??'';
+ const known=['qwen','oss','oss20','command'].findIndex(key=>keys.includes(key));
+ return known>=0?known:quotaRows.find(r=>sameQuotaModel(r.model,model))?.tone??'';
 }
 function shortModel(model){
- const listed=quotaRows.find(r=>sameQuotaModel(r.model,model))?.model;
- const key=modelKeys(model).find(k=>Object.hasOwn(freeModels,k));
- const label=model?.court||listed?.court||(key?freeModels[key]+' · '+t('modelFree'):model?.label||listed?.label||model?.modele||model?.id||'');
+ const listed=[...quotaRows,...autoQuotaRows].find(r=>sameQuotaModel(r.model,model))?.model;
+ const key=modelKeys(model).find(k=>Object.hasOwn(freeModels,k)||manualModels.has(k));
+ const fallback=Object.hasOwn(freeModels,key)?freeModels[key]+' · '+t('modelFree'):manualModels.get(key);
+ const label=model?.court||listed?.court||fallback||model?.label||listed?.label||model?.modele||model?.id||'';
  return label.replace(/(\s*·\s*)(?:gratuit|free)$/iu,'$1'+t('modelFree'));
 }
 function paintThoughtModel(){
@@ -1541,15 +1555,27 @@ function quotaDuration(seconds){
  if(seconds>=60)return Math.floor(seconds/60)+'m';
  return seconds+'s';
 }
+function quotaResetSeconds(row){
+ const reset=row.model.requetes?.reset_s;
+ return Number.isFinite(reset)?Math.max(0,Math.ceil(reset-(performance.now()-row.at)/1000)):null;
+}
+function quotaResetLabel(s){
+ return s===null?t('quotaResetUnknown'):s===0?t('quotaResetElapsed'):t('quotaReset',quotaDuration(s));
+}
 function paintQuotaResets(){
  let hasStale=false;
  for(const row of quotaRows){
-  const reset=row.model.requetes?.reset_s;
-  const s=Number.isFinite(reset)?Math.max(0,Math.ceil(reset-(performance.now()-row.at)/1000)):null;
+  const s=row.count.hidden?null:quotaResetSeconds(row);
   row.reset.toggleAttribute('data-stale',s===0);
   hasStale ||= s===0;
-  setLabel(row.reset,s===null?t('quotaResetUnknown'):s===0?t('quotaResetElapsed'):t('quotaReset',quotaDuration(s)));
+  setLabel(row.reset,row.count.hidden?t('quotaUnmeasured'):quotaResetLabel(s));
  }
+ quotaAutoStatus.hidden=autoQuotaRows.length===0;
+ setLabel(quotaAutoStatus,autoQuotaRows.map(row=>{
+  const {model}=row,s=quotaResetSeconds(row);
+  hasStale ||= s===0;
+  return t('quotaAutoOnly',(freeModels[model.cle]||shortModel(model))+' : '+t('quotaCount',quotaNumber(model.requetes?.restant))+' · '+quotaResetLabel(s));
+ }).join(' / '));
  const description=quotaModelHelp.id+(hasStale?' '+quotaStaleDescription.id:'');
  if(quotaPanel.getAttribute('aria-describedby')!==description)quotaPanel.setAttribute('aria-describedby',description);
 }
@@ -1558,12 +1584,18 @@ function paintModelSelection(){
 }
 function paintQuotas(){
  for(const row of quotaRows){
-  const {model,el,name,count}=row;
+  const {model,el,button,name,count,reset}=row;
   el.dataset.modelTone=modelTone(model);
-  setLabel(name,freeModels[model.cle]||shortModel(model));
-  const total=quotaNumber(model.requetes?.restant);
+  setLabel(name,manualModels.get(model.cle));
+  const remaining=model.requetes?.restant;
+  const unmeasured=model.cle==='command'&&!Number.isFinite(remaining);
+  count.hidden=unmeasured;
+  reset.toggleAttribute('data-unmeasured',unmeasured);
+  button.setAttribute('aria-describedby',unmeasured?reset.id:count.id+' '+reset.id);
+  const total=unmeasured?'':quotaNumber(remaining);
   setLabel(count,total);
-  count.setAttribute('aria-label',t('quotaCount',total));
+  if(unmeasured)count.removeAttribute('aria-label');
+  else count.setAttribute('aria-label',t('quotaCount',total));
  }
  quotaPanel.hidden=quotaRows.length===0;
  setLabel(quotaModelHelp,t('quotaModelHelp'));
@@ -1573,12 +1605,10 @@ function paintQuotas(){
 function quotaRow(model,tone,at){
  const el=document.createElement('li');el.dataset.model=model.cle;
  const button=document.createElement('button');button.type='button';button.className='quota-button';el.append(button);
- button.disabled=!Object.hasOwn(freeModels,model.cle);
  const [name,count,reset]=['quota-model','quota-count','quota-reset'].map(className=>{
   const node=document.createElement('span');node.className=className;node.id=className+'-'+tone;button.append(node);return node;
  });
  button.setAttribute('aria-labelledby',name.id);
- button.setAttribute('aria-describedby',count.id+' '+reset.id);
  button.addEventListener('click',()=>{
   modelChoice.value=modeleChoisi()===model.cle?'auto':model.cle;
   saveOption(modeleStorageKey,modelChoice.value);paintModelSelection();
@@ -1597,17 +1627,20 @@ async function loadQuotas(){
   const models=[...new Set(data.rotation)].map(key=>data.modeles.find(model=>model?.cle===key));
   if(!models.length||models.some(model=>!model||typeof model.cle!=='string'))return;
   const at=performance.now();
-  const sameRotation=models.length===quotaRows.length&&models.every((m,i)=>m.cle===quotaRows[i].model.cle);
-  if(sameRotation)quotaRows.forEach((row,i)=>{row.model=models[i];row.at=at});
-  else setQuotaRows(models,at);
+  // Les choix manuels ne définissent pas la rotation serveur et ne dépendent pas du relevé.
+  for(const row of quotaRows){
+   const cle=row.el.dataset.model;
+   row.model=data.modeles.find(model=>model?.cle===cle)||{cle};row.at=at;
+  }
+  autoQuotaRows=models.filter(model=>!manualModels.has(model.cle)).map(model=>({model,at}));
   paintQuotas();
  }catch(_){/* Le dernier relevé connu reste affiché. */}
 }
 function noteReplyModel(q,reply){
  q.replyIdentity=replyModel(reply);
- const row=quotaRows.find(r=>sameQuotaModel(r.model,q.replyIdentity));
+ const row=[...quotaRows,...autoQuotaRows].find(r=>sameQuotaModel(r.model,q.replyIdentity));
  if(row&&reply.quota){
-  row.model={...row.model,...reply.quota};
+  row.model={...row.model,...reply.quota,cle:row.model.cle};
   if(reply.quota.requetes)row.at=performance.now();
  }
  paintQuotas();
@@ -1946,7 +1979,7 @@ window.afficherErreur=function(key){
 paintInterface();
 if(!MINI&&!MULTI){
  // Les modèles restent sélectionnables même avant le premier relevé ; aucun chiffre n’est simulé.
- setQuotaRows(Object.keys(freeModels).map(cle=>({cle})),performance.now());
+ setQuotaRows([...manualModels.keys()].map(cle=>({cle})),performance.now());
  paintQuotas();
 }
 document.getElementById('language').addEventListener('click',event=>{
